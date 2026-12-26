@@ -1,0 +1,7 @@
+# Los archivos verificados por huella necesitan bytes idénticos en Windows y Linux.
+# Las migraciones se comparan contra el historial de PostgreSQL.
+*.sql text eol=lf
+# La carga registra la huella de las imágenes originales.
+*.svg text eol=lf
+# Los intérpretes de WSL esperan saltos de línea Unix.
+*.sh text eol=lf

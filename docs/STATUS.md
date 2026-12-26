@@ -1,0 +1,79 @@
+# Estado de Musea
+
+Última revisión del 25 de diciembre de 2026. Consulta los criterios de salida en el [plan](PLAN.md).
+
+| Bloque | Estado | Evidencia y límites |
+|---|---|---|
+| 0 · Fundamentos y entorno | Aprobado | Oscar aprobó el bloque 0 el 23 de diciembre de 2026. Pasaron tipos, compilación y pruebas HTTP. |
+| 1 · Persistencia, perfiles y feed | Aprobado | Oscar aprobó el bloque 1. |
+| 2 · Wallet e identidad | Aprobado | Oscar verificó inicio de sesión con Varial, perfil, publicación, edición, persistencia y cierre. |
+| 3 · Micropago y recibo | Aprobado | Oscar aprobó definitivamente el bloque 3. |
+| 4 · Ranking y reconocimiento | Implementado y verificado | Pendiente de revisión personal de Oscar. |
+| 5 · NFT y venta atómica | Opcional | Condicionado a P0 aprobado y tiempo suficiente |
+| 6 · Integración y entrega | Pendiente | Sin iniciar |
+
+## Comprobaciones de la subtarea 0.1
+
+- Antes de crear los documentos, `git status --short -uall` mostró únicamente `?? docs/PLAN.md`. La rama local `main` aún no tenía commits.
+- Entorno observado en WSL2 con Ubuntu 24.04.5 LTS, Git 2.43.0, Node.js 26.14.0, npm 11.21.3 y Codex CLI 0.179.0.
+- Al cerrar 0.1 aún no había workspace ni aplicaciones.
+
+## Comprobaciones de la subtarea 0.2
+
+- Node.js 26.14.0 y npm 11.21.3 en WSL2. npm reconoció ambos workspaces e instaló TypeScript 6.0.3 localmente. Git excluye las dependencias y la caché.
+- El compilador aceptó un ejemplo en memoria y rechazó cuatro casos previstos con las reglas compartidas. La simulación de `npm ci` sin conexión pasó. Falta reproducir la instalación desde un clon limpio.
+- Oscar escribió los scripts `musea` y `ts:version`. Ambos devolvieron los resultados esperados.
+
+## Subtarea 0.3 aprobada
+
+- Las seis dependencias directas del frontend se instalaron con scripts de instalación desactivados. `npm ls --all` y la simulación de instalación sin conexión pasaron. Se comprobaron los ejecutables locales de Vite y TypeScript, la carga de la configuración de Vite y los dos scripts de Oscar.
+- Oscar implementó `apps/web/src/app.tsx`. Pasaron tipos, compilación, renderizado estático y comprobaciones HTTP de desarrollo y vista previa. Codex no comprobó el navegador de Windows.
+
+## Subtarea 0.4 aprobada
+
+Oscar corrigió el JSON. La prueba directa obtuvo 200, application/json y `{"status":"ok"}`. También pasó el 404.
+
+## Verificación de las subtareas 0.5–0.7
+
+- Pasaron tres pruebas Vitest, tipos, compilación, árbol npm, simulación de instalación sin conexión y scripts de Oscar.
+- El proceso preexistente en 3000 devolvió `"OK"` a través del proxy. Falló el contrato por las mayúsculas. Se dejó activo. Reiniciar la instancia antigua o usar el puerto alternativo del README.
+- Arranque conjunto verificado en 3300 y 5173. Ambas rutas devolvieron 200 y el JSON exacto. Los dos servidores de prueba liberaron sus puertos al interrumpirlos.
+- Oscar implementó la consulta en `apps/web/src/app.tsx`. Pasaron `npm run typecheck`, `npm run build` y las tres pruebas de Vitest. Una simulación en memoria con hooks y red simulados comprobó carga, éxito, estado incorrecto, HTTP 503, JSON inválido y error de red.
+- Oscar añadió limpieza del efecto y roles accesibles. La simulación confirmó que ni un éxito ni un error tardíos reemplazan el resultado vigente. Se repitieron tipos, compilación y las tres pruebas HTTP con éxito. Oscar confirmó el funcionamiento manual.
+
+## Revisión documental del bloque 0
+
+Se comentaron los fuentes y se documentaron los JSON en Markdown. La comparación de los siete módulos TypeScript, TSX y JavaScript produjo JavaScript idéntico al omitir comentarios. Los JSON y el lockfile conservaron su contenido. Pasaron la comprobación de tipos, la compilación web en memoria y las tres pruebas de Vitest. Oscar autorizó la [implementación del bloque 1](BLOQUE_1.md).
+
+## Bloque 1 · 23 de diciembre de 2026
+
+- Instalación nativa privada en WSL sin sudo, PostgreSQL y psql 16.16. Servicio local por socket iniciado. Sin unidad de sistema ni arranque automático. Dos bases creadas vacías con tres roles independientes por base.
+- Dos migraciones y carga repetidas en ambas bases. Tres perfiles ficticios, seis SVG originales. Las seis obras, el orden y la atribución se conservaron al detener y volver a iniciar el clúster. Sin base, catálogo 503 y salud 200. EXPLAIN eligió el índice artworks_feed en la consulta de orden probada.
+- Pasaron tipos, compilación, resolución npm y simulación de npm ci sin conexión. Vitest pasó 11/11 con pruebas reales de permisos, integridad, migración concurrente, detección de ediciones, reversión, paginación, visibilidad, errores HTTP y recuperación del proxy. Se corrigió un comentario inválido en SQL.
+- Arranque conjunto comprobado en 3301 y 5174. Consulta directa y reenviada idénticas. Tras corregir el cierre doble del pool, Ctrl+C liberó ambos puertos correctamente.
+- Comprobación puntual con Chromium 158.0.8127.0 y Playwright Core 1.66.1 desde la caché ignorada. El navegador cargó seis imágenes y seis títulos distintos tras paginar. Se probaron Tab al enlace de inicio, ficha, recarga, perfil, atrás y adelante, vista de 360 px sin desbordamiento horizontal, perfil vacío, 404 y reintento tras detener y recuperar Express. Sin errores JS no controlados. No se probó lector de pantalla ni dispositivo físico.
+- Las pruebas de este bloque no constituyen una reproducción completa del proyecto en otra máquina. Pendiente de la entrega del bloque 6. No se habilitaron escrituras públicas ni se inició el bloque 2.
+
+## Bloque 2 · avance parcial
+
+Migración 003 aplicada en musea_test y musea_dev. Pasaron 17 pruebas con Vitest, incluidas reglas de cuenta sobre datos sintéticos, restricciones de imagen y edición de obras en SQL con rollback. Las pruebas SQL usan el rol de mantenimiento de pruebas y no demuestran autorización HTTP. Esta primera comprobación precedió a la firma de interoperabilidad.
+
+## Bloque 2 · 25 de diciembre de 2026
+
+Oscar confirmó «SEP-53 verificado» en el ensayo aislado con Varial Testnet. Se aplicó 004_identity en desarrollo y pruebas. Se implementaron sesiones, formularios de perfil y publicación, edición de textos y autorización de propietario. Pasaron tipos, compilación y 20 pruebas en cinco archivos. [Evidencia y límites](EVIDENCE.md). Pendiente el recorrido integrado con firma personal, publicación en desarrollo y aprobación de Oscar. No se inició el bloque 3.
+
+## Bloque 3 · pendiente de prueba personal
+
+Migración 005 aplicada a desarrollo y pruebas. Implementados preparación, consentimiento de firma y envío separados, recuperación tras recarga, verificación de Testnet y recibo único. Pasaron tipos, compilación y 29 pruebas. Ver [evidencia](EVIDENCE.md) y [recorrido D01](BLOQUE_3.md). Falta comprobar la operación personal, cotejar Horizon y verificar un único registro en desarrollo antes de cerrar el bloque.
+
+## Bloque 3 · ampliación de comprobantes
+
+D01 comprobado en tres pagos existentes sin reenvío. Migración 006 aplicada en desarrollo y pruebas. Historial, recibos, impresión y mensaje privado implementados. Pasaron la suite de 29 pruebas, tipos, compilación y generación de PDF en Chromium con un comprobante ficticio. Pendiente la revisión personal de Oscar. El bloque 4 no se ha iniciado.
+
+## Bloque 3 · correcciones de historial
+
+Pago de 10 XLM verificado en modo lectura y elegible para el mensaje del donador. Se separaron la recuperación de intenciones activas y el historial, con acceso privado a mensajes desde ambos sentidos. Pasaron las regresiones HTTP y de navegador indicadas en EVIDENCE.md. Pendiente la revisión personal de Oscar.
+
+## Bloque 4 · reconocimiento
+
+Se aplicó la migración 007 a desarrollo y pruebas. Se comprobaron los rankings, seis insignias, progreso, estado inicial y preferencias privadas por defecto. Pasaron las 37 pruebas, tipos, compilación y comprobación pública de navegador. El alcance de P0 queda congelado para revisión. No se inició el bloque 5.

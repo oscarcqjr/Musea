@@ -1,0 +1,12 @@
+<!-- Eco de papel. Composición vectorial original de demostración para Musea. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <!-- La base fija una proporción 4:3 para que no salte la cuadrícula. -->
+  <rect width="800" height="600" fill="#c8bbee"/>
+  <!-- Las formas se pintan en orden, del fondo al primer plano. -->
+  <g transform="translate(400 300)" fill="none" stroke="#183792" stroke-width="24">
+  <rect x="-210" y="-210" width="420" height="420" transform="rotate(17)"/>
+  <rect x="-158" y="-158" width="316" height="316" transform="rotate(32)"/>
+  <rect x="-117" y="-117" width="234" height="234" transform="rotate(47)"/>
+  <rect x="-83" y="-83" width="166" height="166" transform="rotate(62)" fill="#f7b0a9"/>
+  </g>
+</svg>

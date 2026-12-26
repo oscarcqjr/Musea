@@ -1,0 +1,9 @@
+<!-- Marea interior. Composición vectorial original de demostración para Musea. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <!-- La base fija una proporción 4:3 para que no salte la cuadrícula. -->
+  <rect width="800" height="600" fill="#f5dcae"/>
+  <!-- Las formas se pintan en orden, del fondo al primer plano. -->
+  <circle cx="522" cy="220" r="157" fill="#ed522e"/>
+  <path d="M0 320 Q200 140 400 320 T800 320V600H0Z" fill="#183762"/>
+  <path d="M0 368 Q200 188 400 368 T800 368 M0 410 Q200 230 400 410 T800 410 M0 452 Q200 272 400 452 T800 452 M0 494 Q200 314 400 494 T800 494 M0 536 Q200 356 400 536 T800 536" stroke="#8abacf" stroke-width="13" fill="none"/>
+</svg>

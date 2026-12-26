@@ -1,0 +1,10 @@
+<!-- Tras la sierra. Composición vectorial original de demostración para Musea. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <!-- La base fija una proporción 4:3 para que no salte la cuadrícula. -->
+  <rect width="800" height="600" fill="#ef814d"/>
+  <!-- Las formas se pintan en orden, del fondo al primer plano. -->
+  <circle cx="304" cy="210" r="135" fill="#ffe1a3"/>
+  <path d="M0 400L190 248L363 337L624 120L800 320V600H0Z" fill="#b43631"/>
+  <path d="M0 180L410 440L650 270L800 371V600H0Z" fill="#782939"/>
+  <path d="M0 519Q220 357 454 505T800 430V600H0Z" fill="#381e35"/>
+</svg>

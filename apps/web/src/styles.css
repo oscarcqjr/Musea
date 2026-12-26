@@ -1,0 +1,216 @@
+/* Galería editorial adaptable. El fondo común y la tipografía dejan el protagonismo a las obras. */
+/* La columna exterior limita el ancho de lectura. */
+body {
+  /* Centrar el conjunto en monitores amplios. */
+  margin: 0 auto;
+  /* Evitar que cada ficha crezca indefinidamente. */
+  max-width: 76rem;
+  /* Mantener margen incluso en teléfonos. */
+  padding: 0 clamp(1rem, 5vw, 4rem);
+  /* Reutilizar el tono marfil de la portada. */
+  background: #faf6ed;
+  /* Texto oscuro con contraste sobre el papel. */
+  color: #302721;
+  /* Respetar el tamaño de letra configurado por el visitante. */
+  font: 1rem/1.55 system-ui, sans-serif;
+  /* Permitir partir títulos largos sin desbordar la ventana. */
+  overflow-wrap: anywhere;
+}
+/* La navegación y el estado delimitan la galería. */
+header, footer {
+  /* Colocar los elementos en línea si caben. */
+  display: flex;
+  /* Permitir saltos en pantallas estrechas. */
+  flex-wrap: wrap;
+  /* Alinear texto de distintas alturas. */
+  align-items: center;
+  /* Separar filas y columnas. */
+  gap: .75rem 1.5rem;
+  /* Dar aire al borde de la página. */
+  padding: 1.3rem 0;
+  /* Reducir la jerarquía del texto secundario. */
+  font-size: .9rem;
+}
+/* La línea separa la marca del contenido. */
+header { border-bottom: 1px solid #cbbfaf; }
+/* Separar el diagnóstico de conexión. */
+footer { margin-top: 3rem; border-top: 1px solid #cbbfaf; }
+/* Destacar el carácter ficticio del catálogo. */
+small { color: #85442e; margin-left: auto; font-size: .875rem; }
+/* Identificar los enlaces por color y subrayado. */
+a { color: #82422e; text-underline-offset: .2em; }
+/* Unificar los encabezados con la tipografía de la marca. */
+.brand, h1, h2 {
+  /* Preferir una fuente local sin petición externa. */
+  font-family: Georgia, serif;
+  /* Mantener un trazo ligero. */
+  font-weight: 400;
+  /* Ajustar el espacio relativo entre caracteres. */
+  letter-spacing: -.035em;
+  /* Agrupar líneas de títulos largos. */
+  line-height: 1.1;
+}
+/* El nombre enlaza al inicio. */
+.brand { color: inherit; font-size: 2.5rem; text-decoration: none; }
+/* Adaptar el título al ancho disponible. */
+h1 { font-size: clamp(2.3rem, 6vw, 4rem); margin: 2.5rem 0 1.75rem; }
+/* Diferenciar el título de cada ficha. */
+h2 { font-size: 1.8rem; margin: 1rem 0 .4rem; }
+/* Usar una cuadrícula de dos columnas en escritorio. */
+.gallery, .detail {
+  /* Las tarjetas ocupan celdas independientes. */
+  display: grid;
+  /* Dejar que las columnas se reduzcan sin cortar contenido. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Separar más las filas que las columnas. */
+  gap: 2.5rem 2rem;
+}
+/* Alinear la ficha con su imagen. */
+.detail { margin-top: 3rem; align-items: center; }
+/* El espaciado lo aporta el contenedor. */
+.detail h1 { margin-top: 0; }
+/* Limitar la línea a una longitud cómoda. */
+.bio { max-width: 60ch; margin-bottom: 2rem; }
+/* Preservar la proporción original. */
+img { display: block; width: 100%; height: auto; }
+/* Hacer clicable el bloque completo de imagen y título. */
+article > a:first-child { display: block; color: inherit; text-decoration: none; }
+/* Dar respuesta al puntero. */
+article a:hover h2, .brand:hover { text-decoration: underline; }
+/* Situar la fecha bajo la firma. */
+time { display: block; font-size: .9rem; color: #66574d; }
+/* El control añade la página siguiente sin perder las anteriores. */
+button {
+  /* Centrarlo al final de la cuadrícula. */
+  display: block; margin: 2rem auto;
+  /* Contrastar la acción con el resto de la página. */
+  background: #302721; color: white;
+  /* Proporcionar un área táctil amplia. */
+  padding: .8rem 1.6rem; border: 0;
+  /* Mantener la tipografía y una señal de interacción. */
+  cursor: pointer; font: inherit;
+}
+/* Mostrar el foco al navegar con teclado. */
+:focus-visible { outline: 3px solid #14569c; outline-offset: 4px; }
+/* Destacar fallos además de anunciarlos. */
+[role="alert"] { color: #922b21; font-weight: 600; }
+/* Ajustes para pantallas pequeñas. */
+@media (max-width: 42rem) {
+  /* Una obra por fila mantiene legibles las imágenes. */
+  .gallery, .detail { grid-template-columns: 1fr; gap: 1.8rem; }
+  /* Mover el lema a una segunda línea. */
+  header span { order: 1; width: 100%; }
+  /* Mantener la etiqueta visible junto a la marca. */
+  small { margin: 0; }
+}
+/* Mantener el panel privado dentro del ancho disponible. */
+.studio { width: 100%; }
+/* Separar acciones y títulos desplegables. */
+.studio :is(summary, button, a) { cursor: pointer; margin: .5rem; }
+/* Apilar campos para que las etiquetas sigan legibles en móvil. */
+.studio form, .studio label { display: grid; gap: .5rem; max-width: 34rem; }
+/* Evitar que los nombres de archivo ensanchen el formulario. */
+.studio :is(input, textarea) { min-width: 0; font: inherit; padding: .45rem; }
+/* Mantener la casilla junto a la declaración de derechos. */
+.studio label:has([type=checkbox]) { display: block; }
+/* Enmarcar los términos financieros sin desbordar la ficha en móvil. */
+.donation { margin-top: 2rem; padding: 1rem; border: 1px solid #cbbfaf; overflow-wrap: anywhere; }
+/* Mantener legibles las direcciones públicas y huellas completas. */
+.donation code { white-space: normal; font-size: .9rem; }
+/* Separar las acciones de firma, consulta y cancelación. */
+.donation button { margin: .5rem .5rem .5rem 0; }
+/* Diferenciar controles pendientes sin ocultar sus etiquetas. */
+.donation button:disabled { opacity: .65; cursor: wait; }
+/* Conservar la cantidad como texto decimal visible. */
+.donation input { width: 9rem; max-width: 100%; font: inherit; padding: .4rem; }
+/* Mantener el historial separado de las obras públicas. */
+.history { margin: 2rem 0; padding-block: 1rem; border-block: 1px solid #cbbfaf; }
+/* Distinguir el sentido seleccionado sin depender solo del texto. */
+.history button[aria-pressed=false] { background: transparent; color: inherit; text-decoration: underline; }
+/* Permitir envolver nombres largos y cantidades en dispositivos estrechos. */
+.movement { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #cbbfaf; }
+/* Mantener completas las direcciones y el enlace público de verificación. */
+.receipt { max-width: 44rem; padding: clamp(1rem,4vw,3rem); background: white; overflow-wrap: anywhere; margin-bottom: 1rem; }
+/* Respetar saltos de línea sin interpretar marcado. */
+.private-note { white-space: pre-wrap; }
+/* Dar espacio al formulario opcional. */
+.note-form textarea { display: block; width: min(100%,36rem); box-sizing: border-box; font: inherit; }
+/* Al imprimir un recibo excluir controles, cabecera, pie y cualquier mensaje privado. */
+@media print {
+  /* Ocultar también nodos privados introducidos posteriormente fuera del comprobante. */
+  body:has(.receipt) :is(header,footer), main:has(.receipt) > :not(.receipt) { display: none !important; }
+  /* Aprovechar la anchura del papel y evitar fondos innecesarios. */
+  body:has(.receipt), .receipt { padding: 0; margin: 0; max-width: none; background: white; color: black; font-size: 10pt; }
+  /* Evitar separar una etiqueta y su dirección entre páginas. */
+  .receipt p { break-inside: avoid; }
+}
+/* Separar cada acción privada del siguiente movimiento. */
+.history .movement + :is(a, .inbox) { display: block; margin: .6rem 0 1.25rem; }
+/* Impedir que la vista previa entre en una impresión del perfil. */
+@media print {
+  /* Los mensajes permanecen exclusivamente en pantalla. */
+  .inbox { display: none !important; }
+}
+
+/* Reconocimiento de Testnet. Integrar los medallones con el papel marfil del catálogo. */
+.patron-link { margin-left: auto; font-weight: 650; }
+/* Separar la guía de la navegación superior. */
+.patrons { padding-block: 2.5rem; }
+/* Jerarquía de portada editorial para el título de mecenas. */
+.patrons h1 { margin: .5rem 0 1rem; }
+/* Recordar la red sin depender únicamente de colores. */
+.kicker { color: #934321; text-transform: uppercase; letter-spacing: .13em; font-size: .78rem; font-weight: 700; }
+/* Permitir que las acciones se repartan en varias líneas en pantallas pequeñas. */
+.periods, .level-line, .medal, .patron { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+/* Mantener juntos los selectores de periodo. */
+.periods button, .permissions button { margin: .75rem 0; border-radius: 2rem; }
+/* Diferenciar visualmente los controles inactivos sin ocultar sus etiquetas. */
+.periods button[aria-pressed=false] { background: transparent; color: #573529; box-shadow: inset 0 0 0 1px #bda999; }
+/* Facilitar seguir la relación entre posición, perfil y total. */
+.patron { padding: 1rem; border-top: 1px solid #c9b599; text-decoration: none; color: #39271b; }
+/* Reservar al nombre el espacio flexible entre la posición y las métricas. */
+.patron > span:first-of-type { flex: 1 1 9rem; font: 1.35rem Georgia, serif; }
+/* Destacar enlaces con el ratón o el teclado. */
+.patron:is(:hover,:focus-visible) { background: #eee4d1; }
+/* Mantener los dibujos dentro de sus columnas, con un relieve ligero. */
+.badge { display: block; width: min(100%, 7.75rem); height: auto; filter: drop-shadow(0 .3rem .24rem #45271925); }
+/* Reducir las insignias dentro de la clasificación. */
+.medal .badge { width: 3rem; }
+/* Dejar espacio entre la última posición y los seis ejemplos. */
+.patrons h2 { margin-top: 2.5rem; }
+/* Presentar los seis niveles en orden ascendente. */
+.collection { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1px; background: #d6c7af; border: 1px solid #d6c7af; }
+/* Alinear los títulos aunque los medallones cambien de tamaño. */
+.collection > div { display: grid; justify-items: center; text-align: center; gap: .6rem; background: #fffaf0; padding: 1.5rem .45rem; }
+/* Evocar las cartelas de una exposición. */
+.collection strong { font: 1.15rem Georgia, serif; }
+/* Identificar los umbrales debajo de cada insignia. */
+.collection span { color: #79472e; font-size: .85rem; }
+/* Agrupar los datos propios y su configuración. */
+.recognition { padding: clamp(1rem,3vw,2.25rem); background: #fffaf0; border: 1px solid #d6c7af; }
+/* El progreso se limita al tramo actual, calculado por el servidor. */
+.recognition progress { width: min(100%,24rem); accent-color: #116752; }
+/* Adaptar el número de columnas a los permisos y al ancho. */
+.figures { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: 1rem; }
+/* Distinguir la cifra de la etiqueta explicativa. */
+.figures dd { margin: .3rem 0; font: 1.45rem Georgia,serif; }
+/* Hacer visibles los controles de consentimiento sin competir con las métricas. */
+.permissions { border-top: 1px solid #d6c7af; padding-top: 1rem; }
+/* Indicar que el resumen despliega las preferencias. */
+.permissions summary { cursor: pointer; color: #82422e; font-weight: 600; }
+/* Ofrecer un objetivo táctil amplio para cada permiso individual. */
+.permissions label { display: block; padding: .55rem 0; cursor: pointer; }
+/* Reflejar la selección con un color de contraste alto. */
+.permissions input { accent-color: #116752; margin-right: .6rem; }
+/* Mantener proporciones legibles en tabletas. */
+@media (max-width: 60rem) {
+  /* Dos filas de tres piezas. */
+  .collection { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+/* Evitar que los nombres más largos desborden en teléfono. */
+@media (max-width: 36rem) {
+  /* Tres filas de dos piezas. */
+  .collection { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+/* Colocar métricas históricas autorizadas bajo el nombre, separadas del importe de cada periodo. */
+.patron small { display: block; margin: .2rem 0 0; font: .86rem/1.4 system-ui,sans-serif; }

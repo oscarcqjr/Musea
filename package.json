@@ -1,0 +1,34 @@
+{
+  "name": "musea",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "engines": {
+    "node": "^26.14.0",
+    "npm": "^11.21.3"
+  },
+  "scripts": {
+    "dev": "npm run build:api && node scripts/dev.mjs",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces && tsc -p tsconfig.tests.json",
+    "build": "npm run build --workspaces",
+    "musea": "node -e \"console.log('Musea — Donde el arte encuentra su gente.')\"",
+    "ts:version": "tsc --version",
+    "dev:web": "npm run dev --workspace=@musea/web",
+    "typecheck:web": "npm run typecheck --workspace=@musea/web",
+    "build:web": "npm run build --workspace=@musea/web",
+    "preview:web": "npm run preview --workspace=@musea/web",
+    "dev:api": "npm run dev --workspace=@musea/api",
+    "typecheck:api": "npm run typecheck --workspace=@musea/api",
+    "build:api": "npm run build --workspace=@musea/api",
+    "db:migrate": "npm run build:api && node apps/api/dist/db/cli.js migrate",
+    "db:seed": "npm run build:api && node apps/api/dist/db/cli.js seed"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

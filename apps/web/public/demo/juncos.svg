@@ -1,0 +1,10 @@
+<!-- Juncos. Composición vectorial original de demostración para Musea. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <!-- La base fija una proporción 4:3 para que no salte la cuadrícula. -->
+  <rect width="800" height="600" fill="#efe3c3"/>
+  <!-- Las formas se pintan en orden, del fondo al primer plano. -->
+  <path d="M180 600Q420 290 162 0M410 600Q240 420 530 0M640 600Q480 260 790 32" stroke="#222917" stroke-width="20" fill="none"/>
+  <ellipse cx="170" cy="238" rx="65" ry="170" transform="rotate(-30 170 238)" fill="#76813c"/>
+  <ellipse cx="475" cy="312" rx="64" ry="168" transform="rotate(34 475 312)" fill="#c58f27"/>
+  <ellipse cx="651" cy="206" rx="54" ry="170" transform="rotate(28 651 206)" fill="#485736"/>
+</svg>

@@ -1,0 +1,22 @@
+<!-- Documento de entrada de Musea. Define los metadatos y el nodo donde React montará la portada. -->
+<!-- El doctype solicita el modo estándar de representación HTML. -->
+<!doctype html>
+<!-- El idioma español orienta la pronunciación de los lectores de pantalla. -->
+<html lang="es">
+  <!-- head reúne información del documento para el navegador. -->
+  <head>
+    <!-- UTF-8 permite representar correctamente acentos y símbolos. -->
+    <meta charset="UTF-8" />
+    <!-- Ajusta el ancho al dispositivo y empieza con escala 1 sin impedir el zoom. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Este título identifica la pestaña y los marcadores. -->
+    <title>Musea</title>
+  </head>
+  <!-- body contiene el punto de montaje y la referencia al código que lo llena. -->
+  <body>
+    <!-- El id debe coincidir con la búsqueda de main.tsx. -->
+    <div id="root"></div>
+    <!-- El módulo de entrada carga sus importaciones mediante Vite una vez analizado el HTML. -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

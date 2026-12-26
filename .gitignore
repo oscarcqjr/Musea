@@ -1,0 +1,80 @@
+# Evita versionar resultados locales, datos privados y credenciales de desarrollo.
+# Dependencias y resultados generados en cualquier paquete
+# La barra final selecciona directorios de paquetes en cualquier workspace.
+node_modules/
+# La barra inicial limita la exclusión a la caché de la raíz.
+/.npm-cache/
+# Descarta la compilación reproducible de cada aplicación.
+dist/
+# Excluye los informes de cobertura generados al probar.
+coverage/
+# Excluye la caché de transformaciones de Vite.
+.vite/
+# El comodín cubre todos los estados incrementales de TypeScript.
+*.tsbuildinfo
+# Incluye también registros de depuración de npm con sufijos.
+npm-debug.log*
+
+# Configuración local. La plantilla pública sí se puede versionar.
+# Ignora la configuración real de cada entorno.
+.env
+# Incluye variantes locales como .env.test.
+.env.*
+# La negación vuelve a admitir la plantilla sin secretos.
+!.env.example
+
+# PostgreSQL local. Mantener visibles db/migrations/ y db/seed/.
+# Excluye el archivo de contraseñas del cliente PostgreSQL.
+.pgpass
+# Omite definiciones locales de servicios de conexión.
+.pg_service.conf
+# Protege el directorio de datos de un servidor local.
+pgdata/
+# Cubre también la variante oculta del directorio.
+.pgdata/
+# Excluye los datos físicos bajo db sin excluir los scripts SQL.
+/db/data/
+# Los respaldos locales pueden contener datos privados.
+/db/backups/
+# Omite el directorio destinado a exportaciones del servidor.
+/db/dumps/
+# Cubre volcados identificados por esta extensión en otras rutas.
+*.dump
+# Cubre copias que usan el sufijo backup.
+*.backup
+# Distingue exportaciones SQL de migraciones versionables.
+*.dump.sql
+# Omite también la variante de respaldo SQL con doble extensión.
+*.backup.sql
+# Excluye los volcados SQL comprimidos con gzip.
+*.sql.gz
+
+# Configuración privada y credenciales locales.
+# Perfiles y credenciales de AWS.
+.aws/
+# Configuración local de Codex.
+.codex/
+# Recursos locales de agentes, sin excluir AGENTS.md.
+.agents/
+# npm puede almacenar tokens de registro en este archivo.
+.npmrc
+# Material criptográfico en formato PEM.
+*.pem
+# Archivos de claves privadas.
+*.key
+
+# Bases de datos auxiliares y registros de ejecución.
+# Bases SQLite con extensión habitual.
+*.sqlite
+# Variante de SQLite 3.
+*.sqlite3
+# Archivos de base de datos locales.
+*.db
+# Los registros pueden contener datos de peticiones.
+*.log
+
+# Datos del usuario. Los recursos públicos de apps/web/public/demo siguen visibles.
+# Cargas de archivos locales.
+uploads/
+# Directorios reservados para contenido privado.
+private/

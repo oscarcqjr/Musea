@@ -1,0 +1,12 @@
+<!-- Órbita verde. Composición vectorial original de demostración para Musea. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <!-- La base fija una proporción 4:3 para que no salte la cuadrícula. -->
+  <rect width="800" height="600" fill="#103933"/>
+  <!-- Las formas se pintan en orden, del fondo al primer plano. -->
+  <g transform="translate(400 300)" fill="none" stroke="#a7d176" stroke-width="16">
+  <ellipse rx="350" ry="144" transform="rotate(30)"/>
+  <ellipse rx="350" ry="144" transform="rotate(-30)"/>
+  <ellipse rx="151" ry="268"/>
+  </g>
+  <circle cx="400" cy="300" r="86" fill="#f5eab8"/>
+</svg>
