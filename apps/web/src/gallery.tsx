@@ -1,8 +1,8 @@
 // Vistas públicas. Los enlaces normales permiten recargar, compartir y usar el historial del navegador.
 // Gestionar el ciclo de vida y las transiciones de carga.
-import { lazy, Suspense, useEffect, useState } from "react";
+import { type ReactNode, lazy, Suspense, useEffect, useState } from "react";
 // Compartir el contrato entre listado y detalle.
-import { artist, artwork, page, read, type Artwork, type Page } from "./catalog";
+import { artist, artwork, page, read, type Artist, type Artwork, type Page } from "./catalog";
 
 // El historial requiere una sesión propia validada por el servidor.
 import { Recognition } from "./Recognition";
@@ -64,7 +64,7 @@ export function ArtworkCard({ work }: { work: Artwork }) {
       {/* Reservar el espacio antes de descargar la miniatura. */}
       <img src={work.image} alt={work.altText} width="800" height="600" loading="lazy" />
       {/* El mismo enlace cubre imagen y título. */}
-      <h2>{work.title}</h2>
+      <h3>{work.title}</h3>
       {/* Identificar solo los registros ficticios. */}
       {work.isDemo && <small>Demostración</small>}
     </a>
@@ -75,8 +75,10 @@ export function ArtworkCard({ work }: { work: Artwork }) {
   </article>;
 }
 
-/** Recibe un id de creador opcional y devuelve una galería paginada sin perder las obras ante un fallo posterior. */
-export function Gallery({ creatorId }: { creatorId?: string }) {
+/** Recibe perfil y secciones opcionales. Devuelve la galería paginada y reutiliza las publicaciones para la cabecera. */
+export function Gallery({ profile,children }: { profile?: Artist;children?:ReactNode }) {
+  // La portada sigue consultando el catálogo general.
+  const creatorId=profile?.id;
   // El primer lote carece de marcador.
   const [cursor, setCursor] = useState("");
   // Conservar páginas anteriores al pedir la siguiente.
@@ -103,7 +105,28 @@ export function Gallery({ creatorId }: { creatorId?: string }) {
   }
 
   // Identificar la región para tecnologías de asistencia.
-  return <section aria-label="Galería de obras">
+  return <>
+    {/* El contenido editorial del artista determina la portada de su perfil sin otra consulta. */}
+    {profile && <div className="profile-cover">
+      {/* El perfil sigue siendo legible cuando aún no hay publicaciones. */}
+      <div>
+        {/* Distinguir las demostraciones sin atribuirlas a una cuenta real. */}
+        <div className="kicker">{profile.isDemo?"Perfil de demostración":"Perfil de Musea"}</div>
+        {/* Nombre y biografía se imprimen como texto seguro. */}
+        <h1>{profile.name}</h1>
+        <p className="bio">{profile.bio}</p>
+      </div>
+      {/* Reutilizar hasta tres obras enteras, ya enlazadas en la galería accesible. */}
+      {items.length>0 && <div className="folio" aria-hidden="true">
+        {/* Cada miniatura mantiene la proporción original dentro de su marco. */}
+        {items.slice(0,3).map(work=><img key={work.id} alt="" src={work.image}/>)}
+      </div>}
+    </div>}
+    {/* Mantener la separación entre colecciones, reconocimientos y autoría. */}
+    {children}
+    {/* Identificar la galería editorial solo en perfiles. */}
+    {profile && <h2 className="heading">Obras creadas</h2>}
+    <section aria-label="Galería de obras">
     {/* La cuadrícula controla las columnas según el espacio disponible. */}
     <div className="gallery">
       {/* Cada función recibe una ficha y devuelve su tarjeta con clave estable. */}
@@ -115,7 +138,8 @@ export function Gallery({ creatorId }: { creatorId?: string }) {
     {data && !items.length && <p>Este espacio aún no tiene obras publicadas.</p>}
     {/* Solo ofrecer otra página si el servidor la confirmó. */}
     {data?.nextCursor && <button onClick={more}>Ver más obras</button>}
-  </section>;
+    </section>
+  </>;
 }
 
 /** Recibe UUID y cuenta propia opcional. Devuelve perfil, reconocimiento permitido y galería. */
@@ -124,24 +148,15 @@ export function Profile({ id,wallet }: { id: string;wallet:string|null }) {
   const { data, error } = useResource("users/" + encodeURIComponent(id), artist);
   // Un artista desconocido no equivale a una galería vacía.
   if (!data) return <Notice error={error} />;
-  // Un fragmento permite varias secciones sin otro contenedor HTML.
-  return <>
-    {/* El nombre identifica la página. */}
-    <h1>{data.name}</h1>
-      {/* Identificar solo los registros ficticios. */}
-      {data.isDemo && <small>Demostración</small>}
-    {/* React escapa el texto al mostrar la biografía. */}
-    <p className="bio">{data.bio}</p>
+  // Compartir el lote de publicaciones con la cabecera sin cambiar los permisos.
+  return <Gallery profile={data} key={data.id}>
     {/* Las adquisiciones pertenecen al perfil visitado, independientemente de la sesión. */}
-    {!data.isDemo && <Collection id={data.id} key={data.id}/>}
+    {!data.isDemo && <Collection id={data.id} key={"collection-"+data.id}/>}
     {/* Cambiar de cuenta desmonta también las preferencias privadas. */}
-    {!data.isDemo && <Recognition id={id} wallet={wallet} key={wallet??id}/>}
+    {!data.isDemo && <Recognition id={id} wallet={wallet} key={"recognition-"+(wallet??id)}/>}
     {/* Desmontar el historial al cerrar sesión. */}
-    {wallet && <History key={id}/>}
-    {/* Reservar la galería editorial para las obras que creó el artista. */}
-    <h2>Obras creadas</h2>
-    <Gallery creatorId={data.id} />
-  </>;
+    {wallet && <History key={"history-"+id}/>}
+  </Gallery>;
 }
 
 /** Recibe UUID y posible pagador y devuelve una vista de la obra completa con autor y descripción. */

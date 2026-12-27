@@ -1,4 +1,6 @@
 // Pruebas HTTP del contrato de salud y del proxy real, sin depender de servidores iniciados por Oscar.
+// Ejecutar el lanzador real en un proceso independiente para comprobar su salida y código de error.
+import { spawnSync } from "node:child_process";
 // once devuelve una promesa que espera un evento concreto del servidor.
 import { once } from "node:events";
 // El alias httpServer distingue la fábrica HTTP de la de Vite. type evita importar Server en ejecución.
@@ -127,4 +129,29 @@ test("el proxy conserva la ruta y detecta la caída y recuperación de Express",
     // Evita cerrar dos veces el servidor si la prueba se interrumpió durante la caída.
     if (backend.listening) await backend[Symbol.asyncDispose]();
   }
+});
+
+/** Sin parámetros, comprueba que la demo respete un puerto ocupado sin detener al servidor de la prueba. */
+test("la demo avisa antes de PostgreSQL y deja disponible al propietario del puerto", async () => {
+  // Usar el puerto temporal del servidor de salud evita depender del estado de 3000 en el equipo.
+  const occupied = new URL(url(api)).port;
+  // Elegir un puerto web distinto para que se evalúe el conflicto real de la API.
+  const web = occupied === "5197" ? "5198" : "5197";
+  // Ejecutar Bash desde la raíz del proyecto. El HOME imposible impide tocar una base si falla la validación.
+  const result = spawnSync("bash", ["scripts/demo.sh"], {
+    // Decodificar el diagnóstico como texto para comprobar las instrucciones al operador.
+    encoding: "utf8",
+    // Limitar el entorno de la prueba al ejecutable local y las variables de la demo.
+    env: { PATH: process.env.PATH, HOME: "/dev/null", MUSEA_API_PORT: occupied, MUSEA_WEB_PORT: web },
+  // Cerrar las opciones de la invocación independiente.
+  });
+  // El fallo de escucha debe detener el arranque con código 1.
+  expect(result.status).toBe(1);
+  // Verificar la variable, el puerto y el motivo del bloqueo.
+  expect(result.stderr).toContain("API (MUSEA_API_PORT) · 127.0.0.1:" + occupied + " · already in use (EADDRINUSE)");
+  // El mensaje debe indicar cómo asignar también el puerto del navegador.
+  expect(result.stderr).toContain("MUSEA_WEB_PORT=");
+  // Confirmar que el proceso ajeno continúa respondiendo.
+  expect((await fetch(url(api) + "/api/health")).status).toBe(200);
+// Cerrar la prueba de protección de procesos anteriores.
 });

@@ -102,3 +102,9 @@ El campo `include` de tsconfig.tests.json añade apps/web/src/varial-error.d.ts 
 ## Dependencias del bloque 3
 
 apps/web/package.json incorpora @stellar/stellar-sdk 17.5.0 en dependencies. npm comparte la misma versión exacta con apps/api. El paquete exige Node 22.12.0 o superior y admite la versión 26.14.0 del proyecto. El lockfile refleja la declaración del workspace. Vite carga el módulo de donación bajo demanda. La red y el servidor de consulta se fijan en el código, sin una variable para seleccionar Mainnet.
+
+## Arranque de la demostración
+
+La propiedad `scripts.demo` del package.json raíz invoca Bash. Sin argumentos, scripts/demo.sh selecciona MUSEA_DEMO=1 y fija MUSEA_PG_SOCKET para que scripts/pg.sh, las migraciones y la API compartan el mismo socket. El clúster de ~/.local/share/musea/demo reutiliza los ejecutables de PostgreSQL 16. Sus bases musea_dev y musea_test tienen los mismos nombres que las de desarrollo, pero archivos de datos y sockets independientes. Con `npm run demo -- test` npm reenvía test al script y Vitest prepara su propia base. Con `npm run demo -- stop` detiene ese clúster. El modo normal de desarrollo conserva `npm run dev`.
+
+Express comunica la apertura del puerto al supervisor mediante IPC. El supervisor inicia entonces Vite. Esta señal confirma la escucha HTTP. Para verificar también el catálogo se consulta /api/artworks. Vite restringe el acceso directo a archivos al directorio web y a node_modules compartido. Las rutas privadas del repositorio quedan fuera de la lista permitida.

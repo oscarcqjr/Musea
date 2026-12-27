@@ -113,3 +113,17 @@ Oscar aprobó dos cuentas clásicas distintas y la derivación de la URI en el c
 ## Cierre del bloque 5 · 27 de diciembre de 2026
 
 Oscar aprobó el bloque 5. Administración y tesorería son direcciones distintas, pero el contrato permite que administración compre y que tesorería venda. Para demostrar separación económica en otra prueba conviene reservar esas cuentas para sus funciones y usar dos cuentas adicionales para artista y coleccionista. No se cambió el contrato ni se autorizó otra operación. La [evidencia económica](EVIDENCE.md#n01--revisión-económica-del-nft-1-en-testnet) distingue las dos transferencias de los destinos efectivos.
+
+## Bloque 6 · Identidad visual aprobada
+
+Oscar aprobó «El jardín de las musas». Se centralizó la paleta en CSS, se sirvieron localmente las cuatro fuentes y se conservaron los motivos de rango. La cabecera de perfil reutiliza las obras recientes. No se añaden campos de personalización ni cambios en las reglas de negocio. La [guía visual](JARDIN.md) recoge las decisiones y las atribuciones.
+
+## Bloque 6 · Congelación y entrega local
+
+Oscar aprobó el rediseño y pidió una demostración reproducible sin ampliar las funciones. Separamos el clúster de jueces para evitar mezclar datos personales y muestras. El arranque no instala paquetes, no importa el mercado del operador y no escribe en Stellar. La guía de jueces usa verificación de solo lectura incluso sin perfiles privados. Se conservan las versiones del lockfile a la espera de revisar la compatibilidad de posibles correcciones de seguridad.
+
+## Cierre del bloque 6 · Excepción temporal
+
+Oscar aprobó conservar las dependencias actuales exclusivamente para el hackathon en Testnet. La excepción termina con el evento. Afecta a las versiones y condiciones documentadas en [DEPENDENCIES.md](DEPENDENCIES.md). Antes de cualquier lanzamiento en Mainnet será obligatorio mitigar los tres avisos, verificar las dependencias resueltas, repetir auditoría y regresiones y obtener aprobación independiente. La excepción no autoriza despliegues, firmas ni operaciones.
+
+El identificador de entrega es la etiqueta Git prevista v1.0.0-hackathon. Conservamos los manifiestos privados y los lockfiles comprobados. El número interno 0.0.0 de npm y la versión del crate no indican la versión de la entrega.

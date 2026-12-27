@@ -10,7 +10,7 @@
 | 3 · Micropago y recibo | Aprobado | Oscar aprobó definitivamente el bloque 3. |
 | 4 · Ranking y reconocimiento | Aprobado | Oscar aprobó P0 y conservó v0.1.0. |
 | 5 · NFT y venta atómica | Aprobado | Venta N01 verificada con artista y tesorería en la misma cuenta. N02 local. |
-| 6 · Integración y entrega | Pendiente | Sin iniciar |
+| 6 · Integración y entrega | Cerrado para el hackathon | Versión v1.0.0-hackathon preparada. Excepción temporal de seguridad aprobada. Publicación y entrega externa pendientes. |
 
 ## Comprobaciones de la subtarea 0.1
 
@@ -101,3 +101,25 @@ El NFT 1 aparece en «Mi colección» del perfil público de su titular y las ob
 ## Cierre del bloque 5
 
 Oscar aprobó el bloque 5 el 27 de diciembre. La [revisión económica N01](EVIDENCE.md#n01--revisión-económica-del-nft-1-en-testnet) documenta el límite de la prueba con dos cuentas. El bloque 6 espera aprobación. Quedan pendientes la reproducción desde una copia limpia y la preparación de la entrega. La etiqueta v0.1.0 identifica el MVP anterior.
+
+## Bloque 6 · Rediseño
+
+Oscar aprobó la dirección artística. La [guía visual](JARDIN.md) y las [evidencias](EVIDENCE.md#bloque-6--el-jardín-de-las-musas) describen los recorridos verificados. Falta la revisión personal del diseño. La reproducción desde una copia limpia y la preparación de la entrega se mantienen pendientes.
+
+
+## Bloque 6 · Ensayo de entrega
+
+Oscar aprobó la interfaz y congeló las funcionalidades. El [README](../README.md) y la [guía para jueces](JUDGES.md) separan la muestra pública, el recorrido del operador y la evidencia anterior. Se reprodujo el arranque en una copia de trabajo con clúster nuevo. La [revisión](EVIDENCE.md#ensayo-de-entrega-local) indica qué falta comprobar. Sin cambios de versión ni publicación.
+
+
+## Bloque 6 · Instalación aislada y riesgo de dependencias
+
+La [reproducción con caché](EVIDENCE.md#instalación-limpia-con-caché) completa el ensayo previo sin reutilizar node_modules ni el clúster existente. El [análisis de dependencias](DEPENDENCIES.md) distingue tres avisos y cuatro paquetes afectados. Las condiciones de explotación no se observaron en las rutas revisadas. Los avisos siguen abiertos. No se autorizaron cambios de dependencias.
+
+## Cierre del bloque 6 · v1.0.0-hackathon
+
+Oscar autorizó cerrar el bloque con la interfaz y las funcionalidades congeladas y aceptó temporalmente los riesgos documentados. La [ficha de entrega](RELEASE.md) resume los resultados y límites. La preparación local no acredita la creación de la etiqueta, la publicación en GitHub ni el envío a DoraHacks. La licencia general del proyecto sigue sin decidirse.
+
+## Ajuste de arranque de v1.0.0-hackathon
+
+Se verificó [la detección temprana de puertos ocupados](EVIDENCE.md#puertos-alternativos-de-la-demo) y el arranque alternativo en 3397 y 5197. La revisión sustituye al inventario anterior con 124 archivos candidatos y 40 pendientes. No cambia el alcance funcional.

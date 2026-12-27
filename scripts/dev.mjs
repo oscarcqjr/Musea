@@ -16,7 +16,7 @@ const marketFile = new URL("../.env.nft.local", import.meta.url);
 // Heredar el entorno del proceso que lanzó npm run dev.
 const apiEnv = { ...process.env };
 // Los clones sin configuración conservan el modo P0.
-if (existsSync(marketFile)) {
+if (process.env.MUSEA_DEMO !== "1" && existsSync(marketFile)) {
   // Los cuatro identificadores se corresponden con una misma instancia aprobada.
   const local = parseEnv(readFileSync(marketFile, "utf8"));
   // Solo admitir estos campos para no alterar la conexión SQL, el origen ni el ejecutable.
@@ -36,10 +36,8 @@ if (existsSync(marketFile)) {
 const web = createRequire(new URL("../apps/web/package.json", import.meta.url));
 // Resuelve el manifiesto de Vite y localiza su ejecutable dentro del paquete instalado.
 const vite = join(dirname(web.resolve("vite/package.json")), "bin/vite.js");
-// Reutiliza el Node actual y conecta la entrada y salida de la API a la terminal compartida.
-const apiServer = spawn(process.execPath, ["apps/api/dist/server.js"], { stdio: "inherit", env: apiEnv });
-// cwd ejecuta Vite en apps/web para que encuentre su configuración y su index.html.
-const webServer = spawn(process.execPath, [vite], { cwd: "apps/web", stdio: "inherit" });
+// Guardar solo procesos ya iniciados para poder cancelar incluso antes de abrir Vite.
+const children = new Set();
 
 // La bandera coordina señales y eventos de salida que pueden llegar casi simultáneamente.
 let stopping = false;
@@ -52,14 +50,16 @@ function stop(code) {
   // Node terminará con este código cuando no queden procesos o eventos pendientes.
   process.exitCode = code;
   // for…of visita cada proceso iniciado por este supervisor.
-  for (const child of [apiServer, webServer]) {
+  for (const child of children) {
     // Si aún no hay salida ni señal de terminación, kill solicita el cierre con SIGTERM.
     if (child.exitCode === null && !child.signalCode) child.kill();
   }
 }
 
-// El mismo par de manejadores se registra una sola vez por hijo.
-for (const child of [apiServer, webServer]) {
+/** Registra un proceso hijo recién creado, propaga errores y salidas al grupo y devuelve el mismo proceso. */
+function supervise(child) {
+  // Registrar antes de escuchar eventos para incluir al hijo en cualquier cierre.
+  children.add(child);
   /** El evento error entrega un Error del proceso. El manejador informa del fallo, inicia el cierre y devuelve void. */
   child.once("error", (error) => {
     // Muestra el motivo de arranque o comunicación fallidos.
@@ -69,8 +69,28 @@ for (const child of [apiServer, webServer]) {
   });
   /** Al recibir código y señal de salida, devuelve void tras pedir el cierre. Ctrl+C cuenta como salida normal y ?? cubre códigos nulos. */
   child.once("exit", (code, signal) => stop(signal === "SIGINT" ? 0 : code ?? 1));
+  // Permitir que el supervisor escuche además el aviso específico de la API.
+  return child;
 }
 /** Al recibir SIGINT del terminal ignora los argumentos, pide un cierre normal y devuelve void. */
 process.once("SIGINT", () => stop(0));
 /** Al recibir SIGTERM ignora los argumentos, solicita la misma limpieza y devuelve void. */
 process.once("SIGTERM", () => stop(0));
+// Abrir un canal IPC privado con la API para distinguir su aviso de cualquier otro servidor del puerto.
+const api = supervise(spawn(process.execPath, ["apps/api/dist/server.js"], {
+  // Conservar los tres canales de terminal y añadir la comunicación entre procesos Node.
+  stdio: ["inherit", "inherit", "inherit", "ipc"],
+  // Solo la API recibe la configuración validada del mercado.
+  env: apiEnv,
+// Cerrar opciones, creación y registro del proceso de Express.
+}));
+/** Recibe la señal del hijo y arranca Vite una sola vez si sigue activo. No devuelve valor. */
+api.once("message", (message) => {
+  // Ignorar avisos tardíos durante un cierre y rechazar señales inesperadas.
+  if (stopping || message !== "listening") return stop(1);
+  // Cerrar el canal tras el aviso para que Express pueda finalizar normalmente.
+  api.disconnect();
+  // Usar el directorio web para localizar index.html y su configuración de Vite.
+  supervise(spawn(process.execPath, [vite], { cwd: "apps/web", stdio: "inherit" }));
+// Terminar el manejador de arranque coordinado.
+});

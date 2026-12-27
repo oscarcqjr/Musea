@@ -1,0 +1,25 @@
+<!-- Rama de laurel decorativa para separar el título del contenido. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 40" color="#504E3F">
+<defs>
+<!-- La misma hoja se repite con inclinaciones distintas. -->
+<path id="hoja" d="M0 0 Q0 -12 17 -16 Q13 -3 0 0" fill="currentColor"/>
+<g id="rama" fill="none" stroke="currentColor" stroke-width="1">
+<path d="M0 0Q33 0 65 -21"/>
+<!-- Insertar la hoja en la posición del tallo indicada por la traslación. -->
+<use href="#hoja" transform="translate(10 -1) rotate(-15) scale(.72)"/>
+<!-- Insertar la hoja en la posición del tallo indicada por la traslación. -->
+<use href="#hoja" transform="translate(17 -2) rotate(63) scale(.7)"/>
+<!-- Insertar la hoja en la posición del tallo indicada por la traslación. -->
+<use href="#hoja" transform="translate(26 -5) rotate(-22) scale(.76)"/>
+<!-- Insertar la hoja en la posición del tallo indicada por la traslación. -->
+<use href="#hoja" transform="translate(34 -8) rotate(55) scale(.76)"/>
+<!-- Insertar la hoja en la posición del tallo indicada por la traslación. -->
+<use href="#hoja" transform="translate(43 -10) rotate(-21) scale(.7)"/>
+<!-- Insertar la hoja en la posición del tallo indicada por la traslación. -->
+<use href="#hoja" transform="translate(49 -13) rotate(47) scale(.68)"/>
+<!-- Insertar la hoja en la posición del tallo indicada por la traslación. -->
+<use href="#hoja" transform="translate(56 -16) rotate(10) scale(.8)"/>
+</g>
+</defs>
+<!-- Centrar la rama evitando cortar el extremo superior. -->
+<use href="#rama" transform="translate(1 32)"/></svg>

@@ -10,6 +10,12 @@ base="$HOME/.local/share/musea"
 export LD_LIBRARY_PATH="$base/pgsql/usr/lib/$(uname -m)-linux-gnu"
 # Preferir el cliente y servidor de la misma distribución.
 export PATH="$base/pgsql/usr/lib/postgresql/16/bin:$PATH"
+# El lanzador de jueces comparte únicamente binarios y separa datos, registros y socket.
+if [[ "${MUSEA_DEMO:-}" == 1 ]]; then
+  # Este subdirectorio fijo evita redirigir el servicio a una ruta arbitraria.
+  base="$base/demo"
+# Cerrar la selección antes de calcular las rutas de PostgreSQL.
+fi
 # pg_ctl toma el directorio de datos de PGDATA.
 export PGDATA="$base/data16"
 # psql usa un socket Unix privado, nunca un puerto TCP remoto.

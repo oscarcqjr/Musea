@@ -170,15 +170,21 @@ export function Wallet({onPayer,onProfile}:{onPayer:(wallet:string|null)=>void;o
     });
   }
   // Agrupar controles independientes del catálogo.
-  return <section className="studio" aria-label="Cuenta de Testnet">
+  return <section className={me?"studio connected":"studio"} aria-label="Cuenta de Testnet">
     {/* Anunciar cambios de estado. */}
     <p role="status">{notice}</p>
     {/* El clic solicita conexión y firma. */}
-    {!me?<button disabled={busy} onClick={()=>void run(login)}>Conectar Varial</button>:<>
+    {!me?<button className="access" disabled={busy} onClick={()=>void run(login)}>
+      {/* El icono de cuenta acompaña la etiqueta explícita de Varial. */}
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+        {/* Cabeza y hombros en el mismo trazo que el capitel. */}
+        <circle cx="12" cy="7.5" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>
+      </svg>Conectar Varial
+    </button>:<>
       {/* Resumir la dirección solo después de verificarla. */}
       <span>Testnet · {shortAddress(me.wallet)}</span>
       {/* Revocar en servidor antes de recargar. */}
-      <button disabled={busy} onClick={()=>void run(async()=>{await revoke();location.reload();})}>Cerrar sesión</button>
+      <button className="logout" disabled={busy} onClick={()=>void run(async()=>{await revoke();location.reload();})}>Cerrar sesión</button>
       {/* Presentar el alta antes de la primera publicación. */}
       <details open={!me.profile}><summary>{me.profile?"Editar perfil":"Crear perfil"}</summary>
         {/* Separar campos entre titulares. */}

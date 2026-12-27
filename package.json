@@ -11,6 +11,7 @@
     "npm": "^11.21.3"
   },
   "scripts": {
+    "demo": "bash scripts/demo.sh",
     "dev": "npm run build:api && node scripts/dev.mjs",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspaces && tsc -p tsconfig.tests.json",

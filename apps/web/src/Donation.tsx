@@ -168,14 +168,14 @@ export function Donation({payer,artwork}:{payer:string;artwork:string}) {
       {/* Solo un clic inicia el diálogo. */}
       {ready && <button disabled={busy} onClick={()=>void run(()=>pay(item))}>Firmar en Varial</button>}
       {/* Cancelar antes de reservar el envío. */}
-      {ready && <button disabled={busy} onClick={()=>void run(async()=>{await step(item,"cancel");})}>Descartar</button>}
+      {ready && <button className="secondary" disabled={busy} onClick={()=>void run(async()=>{await step(item,"cancel");})}>Descartar</button>}
       {/* Reconciliar sin firmar otra vez. */}
       {pending && <button disabled={busy} onClick={()=>void run(async()=>{await step(item,"confirm");})}>Consultar estado sin reenviar</button>}
     </>}
     {/* Preparar solo cuando no existe una intención activa. */}
     {loaded && !ready && !pending && <>
       {/* No convertir el valor a punto flotante. */}
-      <label>Importe en XLM <input inputMode="decimal" value={amount} onChange={event=>setAmount(event.target.value)} maxLength={11}/></label>
+      <label>Importe en XLM · 0.1 a 100 <input inputMode="decimal" value={amount} onChange={event=>setAmount(event.target.value)} maxLength={11}/></label>
       {/* Separar preparación de autorización. */}
       <button disabled={busy} onClick={()=>void run(create)}>{item?"Preparar otra donación":"Preparar donación"}</button>
     </>}

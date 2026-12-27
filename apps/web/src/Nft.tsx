@@ -57,7 +57,7 @@ export function Nft({id,wallet,mine}:{id:string;wallet:string|null;mine:boolean}
     if(m&&wallet) setPending(localStorage.getItem(key)??"");
   },[key,m,wallet]);
   // MVP independiente del despliegue.
-  if(!m) return note?<p>{note}</p>:null;
+  if(!m) return note?<p role="alert">{note}</p>:null;
   // Leer estado vigente.
   const p=m.piece,artist=m.copy?.artist;
   // Cero equivale a ausencia de oferta.
@@ -147,24 +147,43 @@ export function Nft({id,wallet,mine}:{id:string;wallet:string|null;mine:boolean}
     }
   }
   // Direcciones completas sin desbordar el panel.
-  return <section style={{overflowWrap:"anywhere"}}><h2>NFT · Stellar Testnet</h2>
+  return <section className="market"><h2>NFT · Stellar Testnet</h2>
     {/* Atribución fija. */}
-    {m.copy?<><p>#{m.copy.token} · {JSON.parse(m.copy.metadata).name} · Creado por {JSON.parse(m.copy.metadata).author} · {artist}</p>
+    {m.copy?<><h3>#{m.copy.token} · {JSON.parse(m.copy.metadata).name}</h3>
+      {/* Conservar visible la dirección completa del artista para revisar el destinatario. */}
+      <p>Creado por <strong>{JSON.parse(m.copy.metadata).author}</strong><code>{artist}</code></p>
       {/* Comparar con la ficha editable. */}
       <a href={"/api/nft/"+id+"/metadata"}>Metadatos originales</a> · <a href={"/api/nft/"+id+"/image"}>Imagen original</a>
       {/* Mostrar evidencia y estado. */}
-      <p>SHA-256 {m.hash}</p><p>{m.owner&&m.owner!==artist?"Coleccionado por":"Titular"} · ledger {m.ledger} · {m.owner??(p?"Pendiente de acuñar":"Pendiente de certificación")}</p>
+      <p>SHA-256<code>{m.hash}</code></p>
+      {/* Separar la cuenta titular de la dirección del artista. */}
+      <p>{m.owner&&m.owner!==artist?"Coleccionado por":"Titular"} · ledger {m.ledger}<code>{m.owner??(p?"Pendiente de acuñar":"Pendiente de certificación")}</code></p>
     </>:mine?<p>Fijar la copia hará públicos e inmutables tu dirección, nombre, imagen y metadatos.</p>:<p>Sin acuñar</p>}
     {/* Desglose previo a la firma. */}
-    {amount>0n&&<p>Precio {decimal(String(amount))} XLM · Musea {bps/100}% ({decimal(String(fee))} XLM) · Neto del artista {decimal(String(net))} XLM. La compra no transfiere derechos de autor.</p>}
+    {amount>0n&&<>
+      {/* Separar las cantidades sin recalcular los valores de la simulación. */}
+      <dl className="breakdown">
+        {/* El bruto coincide con el precio en stroops del contrato. */}
+        <dt>Precio</dt><dd>{decimal(String(amount))} XLM</dd>
+        {/* La tasa se fijó al crear la oferta. */}
+        <dt>Musea · {bps/100}%</dt><dd>{decimal(String(fee))} XLM</dd>
+        {/* El coste de red se revisa aparte antes de firmar. */}
+        <dt>Neto del artista</dt><dd>{decimal(String(net))} XLM</dd>
+      </dl>
+      <p>La compra no transfiere derechos de autor.</p>
+    </>}
     {/* Conservar los decimales tecleados. */}
     {action==="list"&&!quote&&!pending&&<label>Precio fijo en XLM <input inputMode="decimal" value={input} onChange={e=>setInput(e.target.value)}/></label>}
     {/* Revisar cuentas antes de abrir Varial. */}
-    {quote&&<><p>{labels[quote.action]} · Cuenta {wallet} · Contrato {m.contract} · Tesorería {m.treasury}</p>
+    {quote&&<><h3>{labels[quote.action]}</h3>
+      {/* Mostrar los tres identificadores completos antes de solicitar autorización. */}
+      <p>Cuenta<code>{wallet}</code></p>
+      <p>Contrato<code>{m.contract}</code></p>
+      <p>Tesorería<code>{m.treasury}</code></p>
       {/* Distinguir coste máximo y comisión comercial. */}
       <p>Red hasta {decimal(quote.tx.fee)} XLM, incluidos {decimal(quote.resource)} XLM de recursos. Vigente hasta {new Date(Number(quote.tx.timeBounds!.maxTime)*1000).toLocaleTimeString()}.</p>
       {/* Olvidar sin enviar. */}
-      <button disabled={busy} onClick={()=>{setSigned(undefined);setQuote(undefined);}}>Descartar</button>
+      <button className="secondary" disabled={busy} onClick={()=>{setSigned(undefined);setQuote(undefined);}}>Descartar</button>
     </>}
     {/* La huella permite reconciliar incluso después de recargar. */}
     {pending&&<p>Hash pendiente {pending}</p>}

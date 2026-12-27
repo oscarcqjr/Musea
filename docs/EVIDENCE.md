@@ -111,3 +111,54 @@ Revisión del 27 de diciembre de 2026 mediante consultas de solo lectura a Stell
 - **Límite de la prueba.** La cuenta de artista coincidía con tesorería y la compradora con administración. Los dos abonos llegaron a la misma cuenta, que aumentó 999 XLM. La variación de saldo de la compradora durante la operación fue de −999 XLM. Los eventos de tarifa reflejaron 90 806 stroops menos 13 997 devueltos. El cargo efectivo de red fue de 76 809 stroops según feeCharged. El coste total de la compradora fue de 999,0076809 XLM. No presentar esta operación como evidencia de abonos a dos cuentas diferentes. Ese caso se verificó en el host de pruebas local. No se repitió la venta.
 - La lectura posterior en el ledger 6465513 conservaba al artista original y al comprador como titular, con oferta cerrada, precio cero y revisión 2. El hash de compra no tenía registros en donations. El ranking solo consume donaciones verificadas.
 - N02 se comprobó localmente mediante compra repetida y fallos de liquidación. La revisión final pasó 44 pruebas de Vitest, 13 de Soroban, tipos y compilación. El Wasm conservó la huella desplegada. No se ejecutaron nuevas operaciones de escritura en Stellar.
+
+## Bloque 6 · El jardín de las musas
+
+Revisión del 27 de diciembre de 2026 sobre v0.2.0. npm test pasó 44 pruebas en nueve archivos. npm run typecheck y npm run build terminaron correctamente. bash scripts/check-soroban.sh pasó las 13 pruebas del host y conservó el hash 2f0bd24e822d79bb11b6df54dcc22802c05263cbabd6880c26500381149fe1e7. Git no mostró cambios en la API, PostgreSQL, el contrato, los adaptadores de Varial y de pagos ni el archivo de bloqueo npm.
+
+### Navegador público
+
+Chromium local cargó las cuatro fuentes y el feed real a 320, 390, 768, 1024 y 1440 píxeles sin desplazamiento horizontal. Se recorrieron la paginación, los dos periodos de Mecenas, los seis medallones, los perfiles del titular y del artista, el detalle y la colección pública del NFT 1. La lectura de Testnet en el ledger 6465758 confirmó que el token estaba acuñado y que la cuenta titular correspondía a otro perfil. Se comprobaron la decodificación de imágenes y el ancho en 320, 390 y 1440 píxeles.
+
+El primer recorrido perdió un módulo diferido de Vite. También se habían registrado avisos de claves React repetidas. Tras aislar las cachés de desarrollo, prueba y compilación, preparar las dependencias diferidas y distinguir las claves del perfil, el recorrido público se completó sin estos errores.
+
+### Navegador aislado
+
+Las respuestas de API, el contexto de wallet y las cotizaciones se sustituyeron por datos sintéticos solo en el navegador de laboratorio, con tráfico externo bloqueado. Se recorrieron la creación y edición de perfil, publicación y edición de obra, preparación de copia, vistas previas de acuñación, oferta y compra, preparación y descarte de una donación, preferencias de reconocimiento, colección, historial, recibo, mensaje y cierre. Se verificó el desglose de una compra de muestra de 999 XLM y el coste de red antes de firmar. No se firmó ni envió ninguna operación. La adquisición y el recibo eran estados de prueba. La sesión personal de Oscar no se utilizó.
+
+Se corrigió un desbordamiento del progreso en móvil. Los formularios finales se comprobaron a 320, 390 y 1440 píxeles. Se probó el salto de teclado, la ruta inexistente y la exclusión de mensajes privados en el modo de impresión de Chromium. No se probó una impresora física, una nueva firma real ni otros motores de navegador. Las relaciones de contraste de color sólido sobre marfil fueron 9,62 a 1 para el marrón, 7,50 a 1 para el texto, 5,79 a 1 para el rojo y 6,95 a 1 para el azul. Estas comprobaciones no constituyen una certificación integral de accesibilidad.
+
+## Ensayo de entrega local
+
+Se preparó una copia temporal con los archivos de Git y los candidatos nuevos visibles, sin configuración NFT, datos de usuario ni artefactos compilados previos. Se reutilizaron node_modules y los binarios privados de PostgreSQL 16.16. Con HOME temporal se ejecutó initdb y se crearon las dos bases vacías. Este ensayo no acredita una descarga desde cero, una instalación limpia ni otro sistema operativo.
+
+- Node 26.14.0 y npm 11.21.3. npm ls --depth=0, npm run typecheck y npm run build finalizaron correctamente. En una carpeta con solo los manifiestos y lockfile se comprobó la resolución mediante npm ci --dry-run --offline con scripts desactivados. No se instalaron paquetes. Los 235 paquetes externos del lockfile incluyen integridad y URL del registro npm. Se recalcularon las huellas de 182 archivos de la caché local. Los otros 53 no estaban instalados ni se verificaron sus bytes.
+- npm run demo -- test pasó 44 pruebas de nueve archivos. bash scripts/check-soroban.sh en el entorno original pasó 13 pruebas y produjo el mismo SHA-256 del Wasm desplegado. La compilación usó la caché de Rust existente.
+- El primer ensayo detectó ECONNREFUSED al consultar Vite antes de que Express estuviera listo. Tras coordinar el arranque por IPC se hicieron dos ciclos completos de npm run demo, Ctrl+C y npm run demo -- stop en 5197 y 3397. Sin ese error. Verificados salud, seis obras con sus SVG y fichas, tres perfiles, dos rankings vacíos, mercado desactivado, parámetro inválido 400 y acceso privado rechazado con 403 y 401. Chromium recorrió Marea interior, Alma Ríos y recarga en ambos ciclos. La repetición de las ocho migraciones y la carga conservó seis obras.
+- La ruta pública de verificación consultó por RPC la compra N01 existente. Devolvió SUCCESS en 6465007 y 76 809 stroops. No se repitió la compra ni se volvieron a analizar los eventos económicos en esta ronda.
+- Se revisaron las exclusiones y los 121 archivos candidatos. Sin coincidencias para patrones de semilla Stellar, cabecera de clave privada, tokens comunes npm y GitHub y credenciales en URL. El análisis por patrones no garantiza ausencia total de información sensible. Se revisaron origen, sesión, consumo atómico, validación de imágenes y límites de acceso. Es una revisión interna.
+- npm audit --package-lock-only --ignore-scripts contabilizó dos hallazgos altos y dos moderados, incluidos los SDK afectados. [Detalle y límites](JUDGES.md#release-limitations). No se aplicó la bajada incompatible propuesta por npm ni se modificaron dependencias. Queda pendiente una revisión separada de remediación. No se ejecutó un análisis en línea de avisos de Cargo.
+
+## Instalación limpia con caché
+
+El 27 de diciembre se preparó otra copia temporal con los archivos candidatos dentro de .npm-cache, un HOME nuevo y sin node_modules, dist, archivos privados ni datos de PostgreSQL. Se ejecutó `npm ci --offline --include=dev --include=optional --ignore-scripts --no-audit --no-fund` con la caché local. npm instaló 184 paquetes. cmp confirmó que el lockfile coincidía byte por byte con el original. Node 26.14.0 y npm 11.21.3. Pasaron npm run typecheck y npm run build.
+
+Se contrastaron los SHA-256 de los cuatro paquetes locales de Ubuntu con apt. El primer intento de extracción manual falló por faltar el directorio padre temporal. Tras crearlo como hace el instalador, dpkg-deb extrajo libpq5, libxslt1.1, postgresql-client-16 y postgresql-16 en el HOME temporal. Se utilizó PostgreSQL 16.16 sin reutilizar el servidor original. No se comprobó la descarga desde los servidores de Ubuntu o npm ni se usó un clon remoto.
+
+El primer npm run demo ejecutó initdb. El arranque y reinicio completos usaron los puertos 3397 y 5197. Se comprobaron directamente ocho registros en schema_migrations tanto en musea_dev como en musea_test en ambos ciclos. npm run demo -- test pasó 44 pruebas en nueve archivos. Se verificaron salud, seis obras y sus SVG, tres perfiles, rankings vacíos, mercado inactivo, respuestas 400, 401 y 403, y la navegación en Chromium desde Marea interior hasta la galería de Alma Ríos con recarga. Se detuvieron los procesos y el clúster temporales. Se reutilizó Chromium del entorno de pruebas. No hubo firma ni envío.
+
+La nueva consulta de npm audit confirmó dos entradas altas y dos moderadas. Las cadenas y las tres referencias únicas se documentan en [DEPENDENCIES.md](DEPENDENCIES.md). El análisis de módulos se realizó en la copia temporal. No se modificaron dependencias.
+
+En la misma copia se ejecutó bash scripts/check-soroban.sh con herramientas locales, copia de la caché de Cargo y directorio de compilación vacío. Pasaron las 13 pruebas del host. El Wasm recompilado produjo SHA-256 2f0bd24e822d79bb11b6df54dcc22802c05263cbabd6880c26500381149fe1e7, idéntico al documentado para la instancia de Testnet. No se desplegó ningún artefacto.
+
+## Revisión de la entrega v1.0.0-hackathon
+
+El inventario local incluye 123 archivos candidatos, 38 de ellos nuevos o modificados frente a v0.2.0. Los 104 archivos que no son Markdown coinciden byte por byte con la copia de la instalación aislada. Se conservaron los lockfiles, las ocho migraciones, las muestras, los recursos gráficos y las licencias tipográficas originales. Los resultados de la instalación anterior se reutilizan por esa coincidencia. El cierre documental no implicó otro ensayo en red.
+
+Se comprobaron nombres y patrones comunes de credenciales en el árbol propuesto y en las dos revisiones anteriores. Sin coincidencias de los patrones buscados. El análisis no garantiza ausencia de secretos. El historial conserva metadatos de autoría y correo que el propietario debe revisar antes de publicarlo. Las huellas locales para revisión previa a Git se guardan fuera del conjunto candidato. La preparación no incluye publicación.
+
+## Puertos alternativos de la demo
+
+Revisión posterior al inventario inicial de v1.0.0-hackathon. Se reprodujo EADDRINUSE con 3000 y 5173 ocupados. El lanzador informó de ambos y salió antes de iniciar el clúster temporal. En la copia aislada, MUSEA_API_PORT=3397 y MUSEA_WEB_PORT=5197 permitieron iniciar la demo. Un segundo intento con ese mismo par detectó las dos colisiones. Las comprobaciones directas y por proxy funcionaron. Chromium recorrió obra, perfil y recarga. Se observaron los cuatro puertos escuchando a la vez.
+
+Pasaron npm run typecheck, npm run build y las 45 pruebas de npm run demo -- test con la demo activa. La prueba nueva utiliza un puerto efímero ocupado y confirma que el servicio original sigue respondiendo. No se modificaron dependencias ni contrato. La comprobación libera cada socket temporal, por lo que otra aplicación podría ocuparlo antes del arranque definitivo.

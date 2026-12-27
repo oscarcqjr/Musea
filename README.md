@@ -1,82 +1,69 @@
-# Musea
+# Musea · The Garden of the Muses
 
-*Donde el arte encuentra su gente.*
+Discover digital artists, support an individual work with test XLM, and collect a primary edition while keeping the artist credited. Musea is a local hackathon prototype for **Stellar Testnet only**. The interface is in Spanish. [Guía en español](README.es.md) · [Judge walkthrough and evidence](docs/JUDGES.md)
 
-Musea es un proyecto de aprendizaje para construir una comunidad de arte digital. La meta es que los artistas publiquen sus obras y que quienes las descubran puedan apoyarles directamente. Cada persona decidirá qué reconocimientos quiere mostrar.
+**v1.0.0-hackathon** · [Release scope and verification](docs/RELEASE.md) · [Dependency risk acceptance](docs/DEPENDENCIES.md)
 
-## Mecenas de Musea
+## Run the local demo
 
-Entra en **Mecenas de Musea** desde la cabecera para consultar los rankings de Stellar Testnet. En **Mi perfil y galería** puedes revisar tu progreso y elegir qué compartir. Todo empieza privado. Consulta la [guía del bloque 4](docs/BLOQUE_4.md).
+Use a **non-root** account on Ubuntu 24.04 x86-64 (tested under WSL2). Keep the checkout in the Linux filesystem, outside /mnt/c. Use Node **26.14.0** and npm **11.21.3** as the reference pair. The manifests accept later compatible releases within those major versions. Check both versions before installing. Windows PowerShell, macOS and ARM are outside the verified setup.
 
-## Probar Musea en WSL2
-
-El catálogo público muestra seis composiciones originales y tres perfiles ficticios. Puedes abrir cada obra, visitar al artista y cargar más resultados. Puedes iniciar sesión con Varial en Stellar Testnet y publicar obras locales. Consulta la [guía de identidad y publicaciones](docs/BLOQUE_2.md). Desde el perfil puedes consultar donaciones realizadas y recibidas e imprimir comprobantes. Las [donaciones en Testnet](docs/BLOQUE_3.md) usan XLM de prueba y requieren tu firma y autorización de envío. Las obras de muestra no admiten donaciones.
-
-Desde la raíz de un entorno ya preparado, inicia la base y la aplicación:
+From the repository root, with internet access, Bash, curl, GNU tools, dpkg-deb and current Ubuntu apt indexes, run once:
 
 ```bash
+node -v
+npm -v
 export npm_config_cache="$PWD/.npm-cache"
-bash scripts/pg.sh start
-npm run db:migrate
-MUSEA_API_PORT=3301 MUSEA_WEB_PORT=5174 npm run dev
-```
-
-Abre [Musea local](http://localhost:5174). Pulsa **Ver más obras**, abre una ficha y usa el nombre del artista para recorrer su galería. Comprueba también el [perfil sin obras](http://localhost:5174/artistas/10000000-0000-4000-8000-000000000003). Ctrl+C detiene Express y Vite. PostgreSQL sigue activo hasta ejecutar `bash scripts/pg.sh stop` o apagar WSL. Después de editar el backend vuelve a iniciar la aplicación.
-
-Los puertos alternativos evitan conflictos con instancias anteriores. Sin variables, `npm run dev` usa 3000 y 5173. El servidor de Vite reenvía las rutas que empiezan por `/api/`. En otra terminal puedes comparar:
-
-```bash
-curl -i 'http://127.0.0.1:3301/api/artworks?limit=2'
-curl -i 'http://localhost:5174/api/artworks?limit=2'
-curl -i http://localhost:5174/api/health
-```
-
-## Primera instalación desde un directorio limpio
-
-Entorno comprobado en Ubuntu 24.04 WSL2 x86_64 con Node 26.14.0, npm 11.21.3 y PostgreSQL 16.16. Requiere Bash, curl, apt con índices de Ubuntu vigentes, dpkg-deb, utilidades GNU y bibliotecas del sistema. Usa tu cuenta normal. Lee primero [cómo se instala y administra el clúster privado](docs/POSTGRES.md).
-
-```bash
-export npm_config_cache="$PWD/.npm-cache"
-npm ci --ignore-scripts --no-audit --no-fund
+npm ci --include=dev --include=optional --ignore-scripts --no-audit --no-fund
 bash scripts/install-pg.sh
-bash scripts/pg.sh start
-npm run db:migrate
-npm run db:seed
-npm run dev
 ```
 
-El primer arranque del servicio crea las bases vacías. La migración y la carga son pasos explícitos que puedes repetir. El clúster vive fuera del repositorio y se comparte entre copias de Musea bajo el mismo usuario de WSL. Para probar una instalación realmente vacía usa un usuario nuevo. Nunca borres el directorio de datos para actualizar el esquema.
+Use the committed lockfile. Keep optional native packages for Sharp and Vite. The [npm ci command](https://docs.npmjs.com/cli/v11/commands/npm-ci/) replaces node_modules. Use a fresh checkout. The PostgreSQL helper verifies package hashes against apt metadata and extracts PostgreSQL 16 under ~/.local/share/musea/pgsql without sudo. The exact patch follows the Ubuntu index. The reference installation used 16.16.
 
-## Verificación
-
-Con el servicio iniciado, desde la raíz:
+**Every launch, including the first**
 
 ```bash
-export npm_config_cache="$PWD/.npm-cache"
+npm run demo
+```
+
+Open [localhost:5173](http://localhost:5173/) after Vite prints the URL. No wallet, account, environment file, database password, Rust installation or contract deployment is required for the public tour.
+
+The launcher starts a private Unix-socket cluster, compiles the API, checks and applies SQL migrations, inserts missing samples and starts Express and Vite. It keeps data in ~/.local/share/musea/demo across restarts and checkouts under the same OS account. For a genuinely empty run use a fresh Linux user. The default developer cluster remains separate. Ctrl+C stops both application servers. Stop the demo database separately with `npm run demo -- stop` after tests.
+
+### If port 3000 or 5173 is busy
+
+The launcher checks Express (127.0.0.1) and Vite (localhost) before starting PostgreSQL, compiling or migrating. If either address is already in use, it reports the conflict and exits. Existing processes stay running. To start a second instance, choose two distinct free ports and run:
+
+```bash
+MUSEA_API_PORT=3397 MUSEA_WEB_PORT=5197 npm run demo
+```
+
+Open [localhost:5197](http://localhost:5197/) and replace 5173 with 5197 in every browser link and curl command below and in the judge guide. Vite forwards /api to 3397. The variables apply only to this launch. Keep localhost for wallet origin checks and use a separate browser profile for a second instance because cookies share the hostname across ports.
+
+Check listeners with `ss -ltn`. Use decimal ports 1–65535 without leading zeros. The examples are suggestions. Another process can take a port between this check and startup. If that happens, choose another pair and retry. The test and stop commands skip the port check.
+
+## Check the result
+
+From a second shell in the same checkout:
+
+```bash
+curl -fsS http://localhost:5173/api/health
+curl -fsS http://localhost:5173/api/artworks
+npm run demo -- test
 npm run typecheck
 npm run build
-npm test
-bash scripts/pg.sh psql -c 'SELECT id, title FROM public_artworks ORDER BY published_at DESC, id DESC'
 ```
 
-Vitest usa PostgreSQL real en `musea_test`, aplica las migraciones y carga sus propias muestras. Requiere un entorno de prueba dedicado. Las pruebas de salud y del proxy pueden ejecutarse por separado con `npm test -- tests/health.test.ts`. El proyecto compilado necesita un servidor que reenvíe /api/ y maneje las rutas de React fuera del entorno de desarrollo.
+Expect an ok status and six demo works on first launch. The catalog query checks persistence. The health endpoint only confirms the API process. The test command runs Vitest against the separate musea_test database in the demo cluster. Use the [judge guide](docs/JUDGES.md) for expected screens, contract tests, security findings, limitations and transaction verification.
 
-Para comprobar el fallo de datos, detén **solo el clúster privado** cuando nadie más esté usando esas bases y recarga. El catálogo debe mostrar un error recuperable y la salud del proceso debe seguir en 200. Arranca la base nuevamente y pulsa **Volver a intentar**.
+## Troubleshooting
 
-## Guía de lectura
+- **Package unavailable or checksum mismatch** — refresh Ubuntu package indexes with your system administrator, then retry the helper. Never bypass the checksum. Missing system libraries can be diagnosed with `ldd ~/.local/share/musea/pgsql/usr/lib/postgresql/16/bin/postgres`. The helper expects Ubuntu system libraries and does not update existing installations.
+- **Database unavailable** — check `MUSEA_DEMO=1 bash scripts/pg.sh status` and inspect ~/.local/share/musea/demo/postgres.log locally. Keep the home path short for Unix sockets. Leave MUSEA_DEV_DB and MUSEA_TEST_DB unset. Preserve existing data and migration files on checksum errors.
+- **Missing native package** — check architecture and npm settings, then repeat the documented install in a clean checkout. Avoid copying dependencies across operating systems.
 
-- [Configuración del bloque 0](docs/CONFIGURACION.md) explica los manifiestos npm, el lockfile y las opciones de TypeScript.
-- [Diseño del bloque 1](docs/BLOQUE_1.md) recoge el alcance aprobado. [PostgreSQL](docs/POSTGRES.md) documenta el funcionamiento actual.
+## Code and scope
 
-- [Plan de desarrollo](docs/PLAN.md) describe el producto, las etapas y sus criterios de aceptación.
-- [Decisiones](docs/DECISIONS.md) explica la arquitectura elegida y sus motivos.
-- [Bitácora de aprendizaje](docs/LEARNING_LOG.md) ofrece una plantilla para registrar ejercicios, errores y dudas.
-- [Reglas de colaboración](AGENTS.md) define cómo se revisan y autorizan los cambios.
+React and Vite in [apps/web](apps/web) proxy /api to [Express](apps/api/src). PostgreSQL stores profiles, images, private receipts and immutable NFT snapshots. [SQL migrations](db/migrations) and [demo seed](db/seed) are versioned. Varial signs locally. The API verifies Testnet payments independently. The [Soroban contract](contracts/musea) settles primary sales atomically.
 
-## Mercado NFT en Stellar Testnet
-
-El [bloque 5](docs/BLOQUE_5.md) documenta herramientas, copia de metadatos, pruebas de reversión, alcance de auditoría y activación exclusiva en Testnet. Sin despliegue aprobado, el MVP sigue operativo y el mercado permanece inactivo. Para comprobar el contrato localmente con las herramientas y dependencias en caché, ejecuta `bash scripts/check-soroban.sh`.
-
-El bloque 5 está aprobado. La instancia de prueba es `CB5IGXAZ745MVUV2A7E5WD2KWYSBRPCOSTNA2HPJXEFXVWFQXBUO6PTG`. Su activación local depende de la configuración del servidor y de las copias originales en PostgreSQL. Un clon sin configuración conserva las funciones del MVP. En un perfil, «Mi colección» muestra las adquisiciones verificadas y «Obras creadas» las publicaciones propias.
-
-La [venta verificada del NFT 1](docs/EVIDENCE.md#n01--revisión-económica-del-nft-1-en-testnet) fue de 999 XLM de prueba. La comisión contractual fue del 3 %. El artista y la tesorería compartían dirección en ese ensayo. La compra no cuenta como donación ni transfiere derechos de autor.
+The [technical notes](docs/CONFIGURACION.md), [visual credits](docs/JARDIN.md), [decisions](docs/DECISIONS.md) and [evidence log](docs/EVIDENCE.md) are in Spanish. Font licenses ship with the [local font files](apps/web/public/jardin/fonts). No project-wide software license has been selected. Keep this development setup on localhost.

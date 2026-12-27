@@ -6,7 +6,7 @@ export function Verification({hash}:{hash:string}){
   // Conservar el enlace externo completo para que el recibo impreso sea verificable.
   const explorer="https://stellar.expert/explorer/testnet/tx/"+hash.toLowerCase();
   // El servidor consulta RPC directamente sin depender de la indexación del explorador.
-  return <p style={{overflowWrap:"anywhere"}}>
+  return <p className="verification">
     {/* Usar una pestaña nueva para mantener intactos la sesión y el panel. */}
     <a target="_blank" rel="noreferrer" href={"/api/nft/transactions/"+hash.toLowerCase()}>Verificar en Stellar RPC · Testnet</a>
     {/* El explorador ofrece una segunda lectura si la operación ya salió del historial RPC. */}

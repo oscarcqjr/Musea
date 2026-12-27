@@ -169,7 +169,7 @@ export function Receipt({id,wallet}:{id:string;wallet:string}) {
       {/* Identificar el comprobante. */}
       <h1>Musea · Recibo de donación</h1>
       {/* No confundir con un pago en dinero real. */}
-      <p>Confirmada · Stellar {row.network} · XLM de prueba</p>
+      <p className="confirmed">Confirmada · Stellar {row.network} · XLM de prueba</p>
       {/* El artista recibe el importe íntegro. */}
       <h2>{row.xlm} XLM</h2>
       {/* Vincular la obra conservando el título registrado. */}

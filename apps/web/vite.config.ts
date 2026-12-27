@@ -1,4 +1,6 @@
 // Configura el servidor web local y el reenvío de las llamadas a la API durante el desarrollo.
+// Convertir las URL del módulo a rutas locales, incluso si la carpeta contiene espacios.
+import { fileURLToPath } from "node:url";
 // defineConfig permite comprobar los nombres y tipos de las opciones de Vite.
 import { defineConfig } from "vite";
 // La importación predeterminada aporta la fábrica del plugin de React.
@@ -20,14 +22,27 @@ if (!Number.isInteger(webPort) || webPort < 1 || webPort > 65535) {
   throw new Error("MUSEA_WEB_PORT debe ser un entero entre 1 y 65535.");
 }
 
-// Vite lee esta exportación predeterminada al cargar la configuración.
-export default defineConfig({
+/** Recibe la orden de Vite y devuelve la configuración con una caché propia para cada entorno. */
+export default defineConfig(({command})=>({
   // Invocar react() activa la integración de JSX y la actualización de componentes en desarrollo.
   plugins: [react()],
-  // Aislar las dependencias optimizadas por puerto para que dos servidores no disputen el mismo bloqueo.
-  cacheDir: "node_modules/.vite/musea-"+webPort,
+  // El proxy de Vitest usa un puerto efímero aunque herede webPort. No compartir su caché con la aplicación.
+  cacheDir: "node_modules/.vite/musea-"+webPort+"-"+(process.env.VITEST?"test":command),
+  // Preparar también los módulos diferidos para que entrar en una obra no invalide el catálogo abierto.
+  optimizeDeps: { include: ["@stellar/stellar-sdk/base","@stellar/stellar-sdk/rpc","@stellar/varial-sdk"] },
   // server agrupa los ajustes del servidor de desarrollo.
   server: {
+    // Limitar el servicio de archivos al frontend y sus dependencias, excluyendo la caché privada del repositorio.
+    fs: {
+      // Una lista explícita evita autorizar el monorepo entero por detección de workspaces.
+      allow: [
+        // Incluir los módulos y recursos propios del frontend.
+        fileURLToPath(new URL(".", import.meta.url)),
+        // npm instala las dependencias compartidas en la raíz.
+        fileURLToPath(new URL("../../node_modules", import.meta.url)),
+      // Mantener las exclusiones predeterminadas de Vite para archivos sensibles.
+      ],
+    },
     // El navegador accede a la web por este puerto.
     port: webPort,
     // Si el puerto está ocupado, fallar evita cambiar silenciosamente la URL.
@@ -38,4 +53,4 @@ export default defineConfig({
       "/api/": `http://127.0.0.1:${apiPort}`,
     },
   },
-});
+}));

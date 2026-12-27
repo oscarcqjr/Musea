@@ -73,6 +73,10 @@ function Health() {
   // Los paréntesis mantienen el JSX multilínea dentro de la expresión de retorno.
   return (
     <footer>
+      {/* Mantener la identidad en el pie de todas las vistas. */}
+      <a className="signature" href="/">Musea</a>
+      {/* Indicar la única red que admite el proyecto. */}
+      <span>El jardín de las musas · Stellar Testnet</span>
       {/* Las llaves evalúan JavaScript. && muestra el aviso de carga solo mientras se espera. */}
       {status === "loading" && <p role="status">Conectando...</p>}
       {/* role="status" permite anunciar la conexión sin interrumpir al lector de pantalla. */}
@@ -93,10 +97,27 @@ function CurrentView({payer,own}:{payer:string|null;own:string|null}) {
   if(path==="/mecenas" || path==="/mecenas/") return <Leaderboard/>;
   // La portada introduce el feed general.
   if (path === "/") return <>
-    {/* El título explica el orden del catálogo. */}
-    <h1>Obras recientes</h1>
-    {/* Sin filtro de autor se solicitan todas las obras públicas. */}
-    <Gallery />
+    {/* La imagen decorativa deja libre el primer plano para el texto real. */}
+    <section className="hero" aria-labelledby="jardin">
+      {/* Usar la misma retícula de lectura que la navegación. */}
+      <div className="wrap">
+        {/* El símbolo no forma parte del nombre accesible. */}
+        <div className="kicker"><span aria-hidden="true">✦</span> Museo de arte digital</div>
+        {/* Mantener la composición de la portada en dos líneas. */}
+        <h1 id="jardin">El jardín de<br/>las musas</h1>
+        {/* Conservar el lema original. */}
+        <p>Donde el arte encuentra su gente.</p>
+        {/* Desplazar el foco al comienzo del catálogo existente. */}
+        <a className="cta" href="#obras">Explorar obras <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    {/* Mantener el feed y la paginación del catálogo. */}
+    <div className="wrap" id="obras" tabIndex={-1}>
+      {/* La rama y el filete se dibujan con CSS. */}
+      <h2 className="heading">Obras recientes</h2>
+      {/* Usar solo publicaciones del servidor. */}
+      <Gallery />
+    </div>
   </>;
   // No enviar rutas arbitrarias al servidor.
   if (!route?.[2]) return <h1>Página no encontrada</h1>;
@@ -118,19 +139,36 @@ export default function App() {
   const [own,setOwn]=useState<string|null>(null);
   // El fragmento agrupa cabecera, contenido y pie sin añadir un nodo.
   return <>
-    {/* La cabecera permite regresar al inicio desde cualquier vista. */}
-    <header>
-      {/* El nombre funciona también como enlace de vuelta al feed. */}
-      <a className="brand" href="/">Musea</a>
-      {/* El lema conserva la identidad del proyecto. */}
-      <span>Donde el arte encuentra su gente.</span>
-      {/* El ranking es accesible desde cualquier página. */}
-      <a className="patron-link" href="/mecenas">Mecenas de Musea</a>
-      {/* El cierre de sesión desmonta el panel privado de pago. */}
-      <Wallet onPayer={setPayer} onProfile={setOwn} />
+    {/* Un usuario de teclado puede omitir todos los controles del estudio. */}
+    <a className="skip" href="#contenido">Saltar al contenido</a>
+    {/* Los controles privados pasan a su propia fila cuando hay sesión. */}
+    <header className="mast">
+      {/* Alinear el capitel, el menú y la cuenta. */}
+      <div className="wrap bar">
+        {/* El texto identifica el destino incluso si el icono no se carga. */}
+        <a href="/" className="logo" aria-label="Musea, inicio">
+          {/* Capitel jónico original, con dos volutas simétricas. */}
+          <svg viewBox="0 0 48 50" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+            {/* Arquitrabe y estrías de la columna. */}
+            <path d="M3 5H45 M6 9H42 M12 23L11 42 M18 23L17 42 M24 23V42 M30 23L31 42 M36 23L37 42 M9 46H39 M16 19H32 M8 13H40"/>
+            {/* Repetir la curva hacia el otro lado sin descargar imágenes. */}
+            <path id="voluta" d="M9 13C-2 13 1 28 10 24C17 21 11 13 7 18Q5 21 9 21"/>
+            <use href="#voluta" transform="translate(48) scale(-1 1)"/>
+          </svg>Musea
+        </a>
+        {/* El subrayado y aria-current identifican el destino activo. */}
+        <nav aria-label="Principal">
+          {/* Llegar directamente al feed desde otra sección. */}
+          <a href="/#obras" aria-current={location.pathname==="/"?"page":undefined}>Galería</a>
+          {/* Conservar la ruta pública de reconocimiento. */}
+          <a href="/mecenas" aria-current={location.pathname.startsWith("/mecenas")?"page":undefined}>Mecenas</a>
+        </nav>
+        {/* Conservar el mismo ciclo de sesión y de acceso a la wallet. */}
+        <Wallet onPayer={setPayer} onProfile={setOwn} />
+      </div>
     </header>
-    {/* La ruta decide qué contenido mostrar. */}
-    <main><CurrentView payer={payer} own={own} /></main>
+    {/* Solo la portada necesita una ilustración de borde a borde. */}
+    <main id="contenido" tabIndex={-1} className={location.pathname==="/"?"home":"wrap"}><CurrentView payer={payer} own={own} /></main>
     {/* Separar el estado del proceso de los fallos del catálogo. */}
     <Health />
   </>;

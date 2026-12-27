@@ -24,6 +24,8 @@ const server = app.listen(port, host, (error) => {
     // El retorno temprano evita ejecutar el mensaje de éxito.
     return;
   }
+  // Avisar solo al supervisor local tras enlazar el puerto. El arranque independiente carece de canal IPC.
+  process.send?.("listening");
   // La plantilla interpola la dirección y el puerto reales para facilitar la comprobación con curl.
   console.log(`API de Musea en http://${host}:${port}`);
 });

@@ -206,10 +206,10 @@ export function Leaderboard() {
         {data.next && <button onClick={()=>setAfter(data.next!)}>Siguientes puestos</button>}
       </div>
       {/* Separar la guía de la actividad real. */}
-      <h2>Los rangos del mecenazgo</h2>
+      <h2 className="heading">Los rangos del mecenazgo</h2>
       {/* No representan activos transferibles. */}
       <p>El rango depende del total histórico y se conserva al cambiar de mes. Las insignias no tienen valor económico.</p>
-      <div className="collection">
+      <div className="ranks">
         {/* Los umbrales provienen de la configuración de la API. */}
         {data.levels.map(level=><div key={level.id}><Badge id={level.id}/><strong>{level.name}</strong><span>Desde {level.minimum} XLM</span></div>)}
       </div>

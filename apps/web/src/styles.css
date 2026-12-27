@@ -1,232 +1,352 @@
-/* Galería editorial adaptable. El fondo común y la tipografía dejan el protagonismo a las obras. */
-/* La columna exterior limita el ancho de lectura. */
-body {
-  /* Centrar el conjunto en monitores amplios. */
-  margin: 0 auto;
-  /* Evitar que cada ficha crezca indefinidamente. */
-  max-width: 76rem;
-  /* Mantener margen incluso en teléfonos. */
-  padding: 0 clamp(1rem, 5vw, 4rem);
-  /* Reutilizar el tono marfil de la portada. */
-  background: #faf6ed;
-  /* Texto oscuro con contraste sobre el papel. */
-  color: #302721;
-  /* Respetar el tamaño de letra configurado por el visitante. */
-  font: 1rem/1.55 system-ui, sans-serif;
-  /* Permitir partir títulos largos sin desbordar la ventana. */
-  overflow-wrap: anywhere;
+/* Sistema visual de Musea. La interfaz comparte pigmentos, escala tipográfica y marcos sin modificar datos. */
+/* Inscripciones de marca. El navegador usa la alternativa local mientras descarga cada fuente. */
+@font-face{font-family:Cinzel;src:url(/jardin/fonts/cinzel.woff2) format("woff2");font-weight:600;font-display:swap}
+/* Títulos de sala y cartelas de las obras. */
+@font-face{font-family:Cormorant;src:url(/jardin/fonts/cormorantgaramond.woff2) format("woff2");font-weight:500;font-display:swap}
+/* Lectura editorial de biografías y descripciones. */
+@font-face{font-family:Lora;src:url(/jardin/fonts/lora.woff2) format("woff2");font-weight:400;font-display:swap}
+/* Navegación, datos tabulares y acciones. */
+@font-face{font-family:Inter;src:url(/jardin/fonts/inter.woff2) format("woff2");font-weight:500;font-display:swap}
+/* Un único lugar para ajustar la paleta aprobada. */
+:root{
+/* Pigmentos claros para superficies, perfiles y filetes, no para texto sobre marfil. */
+  --salvia:#B2C0AF; --bronce:#BDBB95;
+/* Tonos de las inscripciones y los controles secundarios. */
+  --tierra:#55371D; --arcilla:#5E422A;
+/* El rojo identifica la acción principal y los avisos con texto explícito. */
+  --tinta:#504E3F; --rojo:#AC3227;
+/* Contraste del foco y fondo de la sala. */
+  --azul:#375762; --marfil:#F5F2EA;
+/* Fondo más claro que distingue los formularios. */
+  --papel:color-mix(in srgb,var(--marfil) 48%,white);
+/* Verde atenuado de las obras coleccionadas. */
+  --jardin:color-mix(in srgb,var(--salvia) 25%,var(--marfil));
+/* Marcos de exposición sin esquinas redondeadas. */
+  --filete:1px solid var(--bronce); --marco:6px;
+/* Mantener una retícula común en cada ruta. */
+  --ancho:min(86%,1500px); --aire:clamp(1rem,2.5vw,2.75rem);
+/* Marca en mayúsculas de inspiración lapidaria. */
+  --marca:600 clamp(26px,2.6vw,42px) Cinzel,Georgia,serif;
+/* Tipografía de exposición. */
+  --titulo:500 clamp(2.65rem,5vw,5rem)/1.04 Cormorant,Georgia,serif;
+/* Interlineado amplio en textos largos. */
+  --lectura:400 1.0625rem/1.6 Lora,Georgia,serif;
+/* Unidades relativas para respetar la escala del usuario. */
+  --control:500 1rem/1.5 Inter,system-ui,sans-serif;
 }
-/* La navegación y el estado delimitan la galería. */
-header, footer {
-  /* Colocar los elementos en línea si caben. */
-  display: flex;
-  /* Permitir saltos en pantallas estrechas. */
-  flex-wrap: wrap;
-  /* Alinear texto de distintas alturas. */
-  align-items: center;
-  /* Separar filas y columnas. */
-  gap: .75rem 1.5rem;
-  /* Dar aire al borde de la página. */
-  padding: 1.3rem 0;
-  /* Reducir la jerarquía del texto secundario. */
-  font-size: .9rem;
+/* Mantener los bordes dentro del espacio asignado. */
+*,*::before,*::after{box-sizing:border-box}
+/* Permitir partir hashes y direcciones largas sin ocultarlos. */
+body{margin:0;background:var(--marfil);color:var(--tinta);font:var(--lectura);overflow-wrap:anywhere}
+/* Textura por detrás del contenido para no interferir con enlaces ni imágenes. */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:url(/jardin/marmol.svg);opacity:.04}
+/* Centrar las áreas de lectura. */
+.wrap,footer{width:var(--ancho);margin-inline:auto}
+/* Dar espacio al inicio de cada página interior. */
+main.wrap{padding-block-start:var(--aire)}
+/* Componer títulos con una jerarquía consistente. */
+h1,h2,h3{font:var(--titulo);letter-spacing:-.025em;color:var(--tierra);margin:0 0 .4em}
+/* Segunda escala para las secciones. */
+h2{font-size:clamp(2rem,3.2vw,3.6rem)}
+/* Escala de las cartelas. */
+h3{font-size:clamp(1.7rem,2.1vw,2.4rem)}
+/* Separar párrafos sin introducir saltos manuales. */
+p{margin:.7em 0 1em}
+/* Distinguir enlaces también mediante el subrayado. */
+a{color:var(--arcilla);text-underline-offset:.22em}
+/* Destacar destinos disponibles. */
+a:hover,summary:hover{color:var(--rojo)}
+/* Los datos auxiliares siguen siendo legibles. */
+small,time,code{font:var(--control);font-size:.875rem;color:var(--tinta)}
+/* Mantener la fecha separada de la atribución. */
+time{display:block;margin-top:.45em}
+/* Conservar la dirección completa en pantallas estrechas. */
+code{font-family:ui-monospace,monospace;white-space:normal}
+/* Contraste doble de teclado sobre fondo claro u oscuro. */
+:focus-visible{outline:3px solid var(--azul);outline-offset:4px;box-shadow:0 0 0 4px var(--marfil)}
+/* El salto programático no debe enmarcar una página de varias pantallas. */
+main:focus,#obras:focus{outline:none;box-shadow:none}
+/* Permitir omitir la cabecera al navegar con teclado. */
+.skip{position:absolute;left:1rem;top:-8rem;background:var(--marfil);padding:1rem;z-index:3}
+/* Mostrar el enlace al recibir foco. */
+.skip:focus{top:1rem}
+/* Objetivos táctiles espaciosos con texto que puede envolver. */
+button,.cta,input::file-selector-button{font:var(--control);font-size:.94rem;display:inline-flex;align-items:center;justify-content:center;gap:.65rem;max-width:100%;min-height:48px;margin:.45rem .4rem .45rem 0;padding:.7rem 1.25rem;border:1px solid transparent;border-radius:2px;cursor:pointer;background:var(--rojo);color:var(--marfil);text-decoration:none}
+/* Reservar el rojo para acciones afirmativas y selecciones actuales. */
+button.secondary,button[aria-pressed=false],.access,.collection button,.studio .logout,.inbox button,[aria-label="Galería de obras"]>button,input::file-selector-button{background:transparent;color:var(--arcilla);border-color:currentColor}
+/* Invertir el contraste en elementos accionables. */
+button:enabled:hover,.cta:hover,input::file-selector-button:hover{background:var(--tierra);color:var(--marfil)}
+/* Comunicar indisponibilidad sin hacer ilegible la etiqueta. */
+button:disabled{cursor:not-allowed;background:var(--jardin);color:var(--tinta);border-color:var(--salvia)}
+/* Mantener el indicador nativo de expansión. */
+summary{font:var(--control);color:var(--arcilla);cursor:pointer;min-height:44px;padding:.65rem 0}
+/* Presentar los estados sin interrumpir la lectura. */
+[role=alert],[role=status]:not(:empty){font:var(--control);background:var(--jardin);padding:.85rem 1rem;color:var(--azul);border-inline-start:3px solid currentColor}
+/* Conservar la prioridad semántica del aviso. */
+[role=alert]{background:var(--papel);color:var(--rojo)}
+/* No reservar superficies vacías para avisos futuros. */
+[role=status]:empty{margin:0}
+/* Filete continuo bajo la navegación. */
+.mast{border-bottom:var(--filete)}
+/* Centrar la navegación sin desplazarla por el tamaño del botón. */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;min-height:clamp(76px,6.6vw,98px)}
+/* Repetir el nombre de Musea en los dos extremos del recorrido. */
+.logo,.signature{display:flex;align-items:center;width:fit-content;gap:.32em;font:var(--marca);letter-spacing:.085em;text-transform:uppercase;text-decoration:none;color:var(--tierra)}
+/* Escalar el capitel con la marca. */
+.logo svg{width:1.1em}
+/* Mantener accesibles los destinos públicos. */
+nav{display:flex;gap:clamp(2rem,4vw,5rem);justify-content:center;flex-wrap:wrap}
+/* Área de pulsación amplia sin desplazar el menú. */
+nav a{font:var(--control);text-decoration:none;padding:12px 0;border-bottom:2px solid transparent}
+/* Señalar selección con una línea además del color. */
+nav a[aria-current],nav a:hover{color:var(--rojo);border-color:currentColor}
+/* Colocar los avisos de conexión debajo de la acción. */
+.studio:not(.connected){display:flex;flex-direction:column-reverse;align-items:flex-end;min-width:0}
+/* Alinear el borde exterior con la retícula. */
+.access{margin-inline:0}
+/* Icono de usuario independiente del texto. */
+.access svg{width:20px;flex:none}
+/* Mostrar todos los controles del estudio en una banda secundaria. */
+.studio.connected{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.45rem;padding-block:.55rem;border-top:var(--filete);font:var(--control)}
+/* Dejar espacio a la cuenta conectada en su segunda fila. */
+.bar:has(.connected){grid-template-columns:1fr auto;padding-top:1rem}
+/* Separar contexto Testnet y acciones. */
+.connected>span{color:var(--azul);margin-right:auto;font-size:.88rem}
+/* Al abrir un editor, conservar el ancho de lectura. */
+.connected>details[open],.connected>[role=status]:not(:empty){flex-basis:100%}
+/* Marcar el formulario expandido. */
+.connected>details[open] summary{color:var(--rojo)}
+/* Tratar cada edición como una ficha de museo. */
+form,.permissions{background:var(--papel);border:var(--filete);padding:var(--aire);max-width:48rem;margin-block:.75rem}
+/* Asociar el control con su descripción. */
+form label,.market label,.donation label{display:block;font:var(--control);margin-block:.9rem}
+/* El borde de los campos conserva contraste incluso sin color de fondo. */
+input:not([type=checkbox]),textarea{display:block;min-width:0;width:100%;max-width:100%;background:var(--marfil);color:var(--tierra);font:var(--control);padding:.7rem;border:1px solid var(--tinta);border-radius:2px;margin-top:.35rem}
+/* Ampliar la zona de escritura sin desbordar la página. */
+textarea{min-height:7rem;resize:vertical}
+/* Diferenciar el consentimiento de las acciones principales. */
+input[type=checkbox]{inline-size:1.2rem;block-size:1.2rem;vertical-align:middle;accent-color:var(--azul)}
+/* Dar al selector nativo la misma familia visual. */
+input::file-selector-button{padding:.35rem .7rem;min-height:44px}
+/* Cerrar el recorrido con la red y el estado de la API. */
+footer{margin-top:4rem;padding:1.6rem 0;border-top:var(--filete);display:flex;gap:1rem;align-items:center;flex-wrap:wrap;font:var(--control);font-size:.85rem}
+/* Reducir el tamaño de la marca de cierre. */
+footer .signature{font-size:1.4rem}
+/* La salud del proceso queda disponible sin robar protagonismo. */
+footer [role=status]:not(:empty){font-size:.85rem;background:transparent;margin:0 0 0 auto;border:none;padding:0}
+/* Proteger el texto con un velo marfil a la izquierda de la pintura original. */
+.hero{background:linear-gradient(90deg,var(--marfil),rgb(245 242 234/.96) 14%,rgb(245 242 234/.85) 29%,transparent 57%),url(/jardin/musa.webp) center/cover;border-bottom:var(--filete)}
+/* Dejar suficiente aire entre el título y el marco. */
+.hero .wrap{padding-block:clamp(48px,4.3vw,86px)}
+/* Identificar salas y contextos de Testnet. */
+.kicker{font:var(--control);color:var(--arcilla);text-transform:uppercase;letter-spacing:.18em;font-size:.76rem}
+/* Alinear símbolo y leyenda. */
+.hero .kicker{display:flex;align-items:center;gap:.75rem}
+/* Destello ornamental. */
+.kicker span{color:var(--rojo);font-size:1.15rem}
+/* Titular de dos líneas con ajuste óptico. */
+.hero h1{font-size:clamp(4.4rem,7.05vw,8.3rem);line-height:.91;letter-spacing:-.036em;margin:.18em 0 .22em -.025em}
+/* Respetar el lema en Lora. */
+.hero p{font-size:clamp(18px,1.5vw,25px);margin:0 0 1.45em;color:var(--tierra)}
+/* Distinguir el salto al catálogo. */
+.cta{gap:1.4rem;min-height:52px;margin:0}
+/* Indicar el destino inferior con una flecha. */
+.cta span{font-size:1.35rem;line-height:1}
+/* Separar salas con una composición clásica. */
+.heading{display:flex;align-items:center;gap:1rem;margin:clamp(2rem,3vw,3.75rem) 0 1.6rem;font-size:clamp(2rem,3.6vw,4rem)}
+/* El laurel es decorativo y no modifica el nombre accesible. */
+.heading::before{content:"";order:1;flex:0 0 4rem;height:2.5rem;background:url(/jardin/laurel.svg) center/contain no-repeat}
+/* Prolongar el eje del título hasta el borde derecho. */
+.heading::after{content:"";order:2;flex:1;border-top:var(--filete)}
+/* Tres columnas editoriales en escritorio. */
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.6rem var(--aire)}
+/* Impedir que títulos o direcciones largas ensanchen la cuadrícula. */
+.gallery article,.detail>div,.profile-cover>*{min-width:0}
+/* La miniatura y el título conducen al mismo detalle. */
+.gallery article>a:first-child{display:block;text-decoration:none;color:var(--tierra)}
+/* Escalar sin recortar ni deformar el original. */
+.gallery img,.detail img,.folio img{display:block;width:100%;height:auto;padding:var(--marco);border:var(--filete);background:var(--papel);object-fit:contain}
+/* El paspartú absorbe las diferencias entre formatos horizontales y verticales. */
+.gallery img{aspect-ratio:4/3}
+/* Mantener la cartela junto a su lámina. */
+.gallery h3{margin:.5em 0 .15em}
+/* Confirmar el vínculo de la obra sin animar ni recortar. */
+.gallery article>a:first-child:hover img{border-color:var(--tierra)}
+/* Acompañar el cambio de borde. */
+.gallery article>a:first-child:hover h3{text-decoration:underline;text-underline-offset:.12em}
+/* Conservar la identificación explícita de las demostraciones. */
+.gallery small{display:block;font-size:.8rem;color:var(--rojo);margin-bottom:.35rem}
+/* Continuar la paginación desde el centro. */
+[aria-label="Galería de obras"]>button{display:flex;margin:2rem auto}
+/* La obra precede a las acciones del visitante. */
+.detail{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(2rem,4vw,5rem);align-items:start}
+/* Mantener la obra visible junto a la información financiera sin cortar los extremos. */
+.detail>img{max-height:85vh;position:sticky;top:1rem;padding:clamp(6px,1vw,16px)}
+/* Permitir títulos de varias líneas. */
+.detail h1{font-size:clamp(2.5rem,4vw,4.5rem)}
+/* Respetar los párrafos introducidos por el autor. */
+.detail>div>p:first-of-type,.bio,.private-note{white-space:pre-wrap}
+/* Enmarcar el contenido de cada artista sin perfiles uniformes. */
+.profile-cover{display:flex;gap:var(--aire);align-items:center;justify-content:space-between;background:linear-gradient(110deg,var(--papel),var(--jardin));padding:var(--aire);border-block:var(--filete)}
+/* Vincular nombre y biografía. */
+.profile-cover h1{margin-block:.2em}
+/* Conservar una longitud cómoda. */
+.bio{max-width:55ch;margin:0}
+/* Presentar las publicaciones recientes del artista en un friso. */
+.folio{display:flex;align-items:center;justify-content:center;gap:.65rem;flex:0 0 42%}
+/* Evitar que una imagen acapare el espacio de otra. */
+.folio img{max-height:11rem;width:auto;max-width:30%;min-width:0;padding:3px}
+/* La primera obra puede ocupar el ancho disponible. */
+.folio img:only-child{max-width:100%;max-height:14rem}
+/* Identificar cada función mediante una sección editorial de bordes rectos. */
+.collection,.recognition,.history,.market,.donation,.receipt{margin-block:1.6rem;padding:var(--aire);border:var(--filete);background:var(--papel)}
+/* Vincular el área de adquisición con el verde del jardín. */
+.collection,.market{background:var(--jardin)}
+/* Legibilidad y alineación monetaria. */
+.collection article,.market,.donation,.receipt,.history,.permissions,.recognition{font:var(--control);font-size:.95rem;font-variant-numeric:tabular-nums}
+/* Identificar la pieza verificada y el reconocimiento. */
+.collection strong,.medal{color:var(--azul)}
+/* Dejar espacio a las direcciones del contrato. */
+.detail section{padding:clamp(1rem,1.65vw,2rem)}
+/* Subordinar cada acción al título de la obra. */
+.detail section h2{font-size:clamp(1.85rem,2.25vw,2.5rem)}
+/* Agrupar etiqueta y valor sin sugerir precisión diferente. */
+.detail input[inputmode=decimal]{max-width:17rem}
+/* Contrastar el importe bruto y el reparto antes de la firma. */
+.breakdown{display:grid;grid-template-columns:1fr auto;gap:.6rem;padding-block:1rem;border-block:1px solid var(--tinta)}
+/* Alinear los decimales a la derecha. */
+.breakdown dd{margin:0;text-align:right}
+/* Resaltar el importe de la compra. */
+.breakdown :is(dt,dd):first-of-type{font-weight:bold}
+/* Mantener flexibles las líneas de historial, clasificación y periodos. */
+.periods,.level-line,.medal,.patron,.movement{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
+/* Separar filas sin llenar la pantalla de tarjetas. */
+.movement,.patron{justify-content:space-between;padding:1rem .4rem;border-bottom:var(--filete);text-decoration:none;color:var(--tierra)}
+/* Sugerir la apertura del recibo o del perfil. */
+.movement:hover,.patron:hover{background:var(--jardin)}
+/* Separar la acción del mensaje privado. */
+.movement+:is(a,.inbox){display:block;margin:.6rem 0 1.25rem}
+/* Centrar el comprobante como documento. */
+.receipt,.note-form,#mensaje{max-width:47rem;margin-inline:auto}
+/* Filete interior del recibo. */
+.receipt{outline:var(--filete);outline-offset:-7px}
+/* Escala específica para el título del comprobante. */
+.receipt h1{font-size:clamp(2.3rem,4vw,3.6rem)}
+/* Mantener la impresión fuera de la hoja. */
+.receipt+button{display:flex;margin:1rem auto}
+/* La clasificación se identifica desde el primer vistazo. */
+.patrons>h1{margin-block:.18em}
+/* Resaltar al donador sobre las cifras. */
+.patron>span:first-of-type{flex:1 1 9rem;font:500 1.6rem Cormorant,serif}
+/* Mostrar solo los datos que el titular decidió compartir. */
+.patron small{display:block}
+/* Galería de medallones independiente de la colección de obras. */
+.ranks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;border:var(--filete);background:var(--bronce)}
+/* Tratar cada rango como una pieza expuesta. */
+.ranks>div{display:grid;justify-items:center;text-align:center;gap:.45rem;background:var(--papel);padding:1.5rem .5rem}
+/* Cartela de cada medallón. */
+.ranks strong{font:500 clamp(1.28rem,1.55vw,1.8rem) Cormorant,serif;color:var(--tierra)}
+/* Mostrar el umbral con cifras claras. */
+.ranks span{font:var(--control);font-size:.85rem}
+/* Añadir relieve sin perder la nitidez del SVG. */
+.badge{width:min(100%,8rem);height:auto;filter:drop-shadow(0 4px 3px rgb(85 55 29/.18))}
+/* Reducir solo las copias que acompañan la clasificación. */
+.medal .badge{width:3.4rem}
+/* Permitir que el bloque flexible se reduzca por debajo del ancho intrínseco del progreso. */
+.level-line>div{min-width:0;max-width:100%}
+/* Respetar el ancho de la ficha al mostrar la barra de progreso. */
+.recognition progress{max-width:100%;width:24rem;accent-color:var(--azul)}
+/* Adaptar las métricas al número de campos compartidos. */
+.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:1rem}
+/* Presentar las cifras cerca de sus etiquetas. */
+.figures dd{margin:.3rem 0;font:500 1.6rem Cormorant,serif}
+/* El bloque cerrado debe ser compacto. */
+.permissions{padding:.5rem 1rem}
+/* Hacer pulsable la descripción completa. */
+.permissions label{display:block;padding:.55rem 0;cursor:pointer}
+/* Pasar a una distribución intermedia en tableta. */
+@media(max-width:1050px){
+/* Recuperar espacio lateral. */
+  :root{--ancho:90%}
+/* Mantener el rostro a la derecha de las letras. */
+  .hero{background-position:60% center;background-image:linear-gradient(90deg,var(--marfil) 10%,rgb(245 242 234/.92) 36%,transparent 65%),url(/jardin/musa.webp)}
+/* Dos láminas por fila. */
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Distribuir los seis medallones de forma simétrica. */
+  .ranks{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Reducir margen interno, nunca el área vertical de pulsación. */
+  .access{padding-inline:.8rem}
 }
-/* La línea separa la marca del contenido. */
-header { border-bottom: 1px solid #cbbfaf; }
-/* Separar el diagnóstico de conexión. */
-footer { margin-top: 3rem; border-top: 1px solid #cbbfaf; }
-/* Destacar el carácter ficticio del catálogo. */
-small { color: #85442e; margin-left: auto; font-size: .875rem; }
-/* Identificar los enlaces por color y subrayado. */
-a { color: #82422e; text-underline-offset: .2em; }
-/* Unificar los encabezados con la tipografía de la marca. */
-.brand, h1, h2 {
-  /* Preferir una fuente local sin petición externa. */
-  font-family: Georgia, serif;
-  /* Mantener un trazo ligero. */
-  font-weight: 400;
-  /* Ajustar el espacio relativo entre caracteres. */
-  letter-spacing: -.035em;
-  /* Agrupar líneas de títulos largos. */
-  line-height: 1.1;
+/* Priorizar la lectura vertical en móvil. */
+@media(max-width:740px){
+/* Primera fila para identidad y conexión. */
+  .bar,.bar:has(.connected){grid-template-columns:minmax(0,1fr) auto;min-height:auto;padding-top:.5rem}
+/* Nueva fila para destinos públicos. */
+  nav{grid-row:2;grid-column:1/-1;gap:2.4rem}
+/* Conservar capitel y marca en pantallas estrechas. */
+  .logo{font-size:clamp(1.25rem,6vw,1.75rem)}
+/* Todas las herramientas de sesión siguen disponibles. */
+  .connected{grid-row:3}
+/* Reducir espacios sin ocultar acciones. */
+  .studio.connected{gap:.1rem 1rem;font-size:.9rem}
+/* Limitar el ancho de los avisos de acceso. */
+  .studio:not(.connected){max-width:48vw}
+/* Conservar la etiqueta de Varial. */
+  .access{font-size:.82rem;gap:.3rem;min-height:44px;padding-inline:.6rem}
+/* Evitar texto superpuesto en la versión estrecha. */
+  .hero{background:none}
+/* Colocar la pintura arriba sin cortar la cara. */
+  .hero::before{content:"";display:block;height:clamp(168px,50vw,285px);background:linear-gradient(transparent 76%,var(--marfil)),url(/jardin/musa.webp) 81% top/cover}
+/* Centrar la portada. */
+  .hero .wrap{padding:10px 0 30px;text-align:center}
+/* Ajustar la inscripción. */
+  .hero .kicker{justify-content:center;font-size:.68rem}
+/* Conservar las dos líneas. */
+  .hero h1{font-size:clamp(3.4rem,14vw,4.7rem)}
+/* Dar aire al botón. */
+  .hero p{font-size:1rem;margin-bottom:1.1em}
+/* Respetar el ancho del título. */
+  .heading{gap:10px;margin:26px 0 20px;font-size:clamp(2rem,8.8vw,2.65rem)}
+/* Limitar las hojas en dispositivos pequeños. */
+  .heading::before{flex-basis:2.6rem}
+/* Dedicar el ancho completo a cada obra. */
+  .gallery,.detail{grid-template-columns:minmax(0,1fr);gap:1.75rem}
+/* Mantener el formato original sin ocupar toda la pantalla. */
+  .gallery img,.detail>img{position:static;aspect-ratio:auto;max-height:75vh}
+/* Mostrar la biografía antes de las obras. */
+  .profile-cover{display:block}
+/* Dejar espacio entre texto y friso. */
+  .folio{margin-top:1rem}
+/* Evitar abreviar los nombres de las insignias. */
+  .ranks{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* No comprimir los valores monetarios largos. */
+  .breakdown{grid-template-columns:minmax(0,1fr);gap:.2rem}
+/* Situar cada importe bajo su rótulo. */
+  .breakdown dd{text-align:left;margin-bottom:.6rem}
+/* Mantener el estado alineado con el pie. */
+  footer [role=status]:not(:empty){margin:0}
 }
-/* El nombre enlaza al inicio. */
-.brand { color: inherit; font-size: 2.5rem; text-decoration: none; }
-/* Adaptar el título al ancho disponible. */
-h1 { font-size: clamp(2.3rem, 6vw, 4rem); margin: 2.5rem 0 1.75rem; }
-/* Diferenciar el título de cada ficha. */
-h2 { font-size: 1.8rem; margin: 1rem 0 .4rem; }
-/* Usar una cuadrícula de dos columnas en escritorio. */
-.gallery, .detail {
-  /* Las tarjetas ocupan celdas independientes. */
-  display: grid;
-  /* Dejar que las columnas se reduzcan sin cortar contenido. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* Separar más las filas que las columnas. */
-  gap: 2.5rem 2rem;
+/* Proteger el formato del comprobante y la privacidad de mensajes. */
+@media print{
+/* Excluir navegación, formulario, controles y notas privadas. */
+  body:has(.receipt) :is(header,footer,.skip),main:has(.receipt)>:not(.receipt),.inbox,body::before{display:none!important}
+/* Imprimir sin textura ni márgenes internos. */
+  body:has(.receipt),main:has(.receipt),.receipt{width:100%;padding:0;margin:0;max-width:none;background:white;color:black;font-size:10pt;border:none;outline:none}
+/* Evitar dividir los identificadores de red entre páginas. */
+  .receipt p{break-inside:avoid}
 }
-/* Alinear la ficha con su imagen. */
-.detail { margin-top: 3rem; align-items: center; }
-/* El espaciado lo aporta el contenedor. */
-.detail h1 { margin-top: 0; }
-/* Limitar la línea a una longitud cómoda. */
-.bio { max-width: 60ch; margin-bottom: 2rem; }
-/* Preservar la proporción original. */
-img { display: block; width: 100%; height: auto; }
-/* Hacer clicable el bloque completo de imagen y título. */
-article > a:first-child { display: block; color: inherit; text-decoration: none; }
-/* Dar respuesta al puntero. */
-article a:hover h2, .brand:hover { text-decoration: underline; }
-/* Situar la fecha bajo la firma. */
-time { display: block; font-size: .9rem; color: #66574d; }
-/* El control añade la página siguiente sin perder las anteriores. */
-button {
-  /* Centrarlo al final de la cuadrícula. */
-  display: block; margin: 2rem auto;
-  /* Contrastar la acción con el resto de la página. */
-  background: #302721; color: white;
-  /* Proporcionar un área táctil amplia. */
-  padding: .8rem 1.6rem; border: 0;
-  /* Mantener la tipografía y una señal de interacción. */
-  cursor: pointer; font: inherit;
+/* Una sombra fina otorga relieve al motivo sin generar animaciones. */
+.relief{filter:drop-shadow(1px 1px 1px var(--tierra))}
+/* Separar los datos técnicos del nombre de la pieza y del precio, sin truncar valores. */
+.market code{display:block;line-height:1.5;margin-top:.3rem;color:var(--azul);user-select:all}
+/* El recibo no debe provocar desplazamiento horizontal al imprimir el enlace largo. */
+.receipt a{overflow-wrap:anywhere}
+/* Mantener disponible el enlace completo en pantalla y al guardar el comprobante. */
+.verification{overflow-wrap:anywhere}
+/* Reservar el azul del jardín para la constancia de confirmación explícita. */
+.confirmed{color:var(--azul);border-block:var(--filete);padding-block:.6rem}
+/* Respetar la preferencia de movimiento reducido incluso en desplazamientos internos. */
+@media (prefers-reduced-motion:no-preference){
+  /* Suavizar únicamente los saltos de página solicitados desde la navegación. */
+  html{scroll-behavior:smooth}
 }
-/* Mostrar el foco al navegar con teclado. */
-:focus-visible { outline: 3px solid #14569c; outline-offset: 4px; }
-/* Destacar fallos además de anunciarlos. */
-[role="alert"] { color: #922b21; font-weight: 600; }
-/* Ajustes para pantallas pequeñas. */
-@media (max-width: 42rem) {
-  /* Una obra por fila mantiene legibles las imágenes. */
-  .gallery, .detail { grid-template-columns: 1fr; gap: 1.8rem; }
-  /* Mover el lema a una segunda línea. */
-  header span { order: 1; width: 100%; }
-  /* Mantener la etiqueta visible junto a la marca. */
-  small { margin: 0; }
-}
-/* Mantener el panel privado dentro del ancho disponible. */
-.studio { width: 100%; }
-/* Separar acciones y títulos desplegables. */
-.studio :is(summary, button, a) { cursor: pointer; margin: .5rem; }
-/* Apilar campos para que las etiquetas sigan legibles en móvil. */
-.studio form, .studio label { display: grid; gap: .5rem; max-width: 34rem; }
-/* Evitar que los nombres de archivo ensanchen el formulario. */
-.studio :is(input, textarea) { min-width: 0; font: inherit; padding: .45rem; }
-/* Mantener la casilla junto a la declaración de derechos. */
-.studio label:has([type=checkbox]) { display: block; }
-/* Enmarcar los términos financieros sin desbordar la ficha en móvil. */
-.donation { margin-top: 2rem; padding: 1rem; border: 1px solid #cbbfaf; overflow-wrap: anywhere; }
-/* Mantener legibles las direcciones públicas y huellas completas. */
-.donation code { white-space: normal; font-size: .9rem; }
-/* Separar las acciones de firma, consulta y cancelación. */
-.donation button { margin: .5rem .5rem .5rem 0; }
-/* Diferenciar controles pendientes sin ocultar sus etiquetas. */
-.donation button:disabled { opacity: .65; cursor: wait; }
-/* Conservar la cantidad como texto decimal visible. */
-.donation input { width: 9rem; max-width: 100%; font: inherit; padding: .4rem; }
-/* Mantener el historial separado de las obras públicas. */
-.history { margin: 2rem 0; padding-block: 1rem; border-block: 1px solid #cbbfaf; }
-/* Distinguir el sentido seleccionado sin depender solo del texto. */
-.history button[aria-pressed=false] { background: transparent; color: inherit; text-decoration: underline; }
-/* Permitir envolver nombres largos y cantidades en dispositivos estrechos. */
-.movement { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #cbbfaf; }
-/* Mantener completas las direcciones y el enlace público de verificación. */
-.receipt { max-width: 44rem; padding: clamp(1rem,4vw,3rem); background: white; overflow-wrap: anywhere; margin-bottom: 1rem; }
-/* Respetar saltos de línea sin interpretar marcado. */
-.private-note { white-space: pre-wrap; }
-/* Dar espacio al formulario opcional. */
-.note-form textarea { display: block; width: min(100%,36rem); box-sizing: border-box; font: inherit; }
-/* Al imprimir un recibo excluir controles, cabecera, pie y cualquier mensaje privado. */
-@media print {
-  /* Ocultar también nodos privados introducidos posteriormente fuera del comprobante. */
-  body:has(.receipt) :is(header,footer), main:has(.receipt) > :not(.receipt) { display: none !important; }
-  /* Aprovechar la anchura del papel y evitar fondos innecesarios. */
-  body:has(.receipt), .receipt { padding: 0; margin: 0; max-width: none; background: white; color: black; font-size: 10pt; }
-  /* Evitar separar una etiqueta y su dirección entre páginas. */
-  .receipt p { break-inside: avoid; }
-}
-/* Separar cada acción privada del siguiente movimiento. */
-.history .movement + :is(a, .inbox) { display: block; margin: .6rem 0 1.25rem; }
-/* Impedir que la vista previa entre en una impresión del perfil. */
-@media print {
-  /* Los mensajes permanecen exclusivamente en pantalla. */
-  .inbox { display: none !important; }
-}
-
-/* Reconocimiento de Testnet. Integrar los medallones con el papel marfil del catálogo. */
-.patron-link { margin-left: auto; font-weight: 650; }
-/* Separar la guía de la navegación superior. */
-.patrons { padding-block: 2.5rem; }
-/* Jerarquía de portada editorial para el título de mecenas. */
-.patrons h1 { margin: .5rem 0 1rem; }
-/* Recordar la red sin depender únicamente de colores. */
-.kicker { color: #934321; text-transform: uppercase; letter-spacing: .13em; font-size: .78rem; font-weight: 700; }
-/* Permitir que las acciones se repartan en varias líneas en pantallas pequeñas. */
-.periods, .level-line, .medal, .patron { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
-/* Mantener juntos los selectores de periodo. */
-.periods button, .permissions button { margin: .75rem 0; border-radius: 2rem; }
-/* Diferenciar visualmente los controles inactivos sin ocultar sus etiquetas. */
-.periods button[aria-pressed=false] { background: transparent; color: #573529; box-shadow: inset 0 0 0 1px #bda999; }
-/* Facilitar seguir la relación entre posición, perfil y total. */
-.patron { padding: 1rem; border-top: 1px solid #c9b599; text-decoration: none; color: #39271b; }
-/* Reservar al nombre el espacio flexible entre la posición y las métricas. */
-.patron > span:first-of-type { flex: 1 1 9rem; font: 1.35rem Georgia, serif; }
-/* Destacar enlaces con el ratón o el teclado. */
-.patron:is(:hover,:focus-visible) { background: #eee4d1; }
-/* Mantener los dibujos dentro de sus columnas, con un relieve ligero. */
-.badge { display: block; width: min(100%, 7.75rem); height: auto; filter: drop-shadow(0 .3rem .24rem #45271925); }
-/* Reducir las insignias dentro de la clasificación. */
-.medal .badge { width: 3rem; }
-/* Dejar espacio entre la última posición y los seis ejemplos. */
-.patrons h2 { margin-top: 2.5rem; }
-/* Presentar los seis niveles en orden ascendente. */
-.collection { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1px; background: #d6c7af; border: 1px solid #d6c7af; }
-/* Alinear los títulos aunque los medallones cambien de tamaño. */
-.collection > div { display: grid; justify-items: center; text-align: center; gap: .6rem; background: #fffaf0; padding: 1.5rem .45rem; }
-/* Evocar las cartelas de una exposición. */
-.collection strong { font: 1.15rem Georgia, serif; }
-/* Identificar los umbrales debajo de cada insignia. */
-.collection span { color: #79472e; font-size: .85rem; }
-/* Agrupar los datos propios y su configuración. */
-.recognition { padding: clamp(1rem,3vw,2.25rem); background: #fffaf0; border: 1px solid #d6c7af; }
-/* El progreso se limita al tramo actual, calculado por el servidor. */
-.recognition progress { width: min(100%,24rem); accent-color: #116752; }
-/* Adaptar el número de columnas a los permisos y al ancho. */
-.figures { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: 1rem; }
-/* Distinguir la cifra de la etiqueta explicativa. */
-.figures dd { margin: .3rem 0; font: 1.45rem Georgia,serif; }
-/* Hacer visibles los controles de consentimiento sin competir con las métricas. */
-.permissions { border-top: 1px solid #d6c7af; padding-top: 1rem; }
-/* Indicar que el resumen despliega las preferencias. */
-.permissions summary { cursor: pointer; color: #82422e; font-weight: 600; }
-/* Ofrecer un objetivo táctil amplio para cada permiso individual. */
-.permissions label { display: block; padding: .55rem 0; cursor: pointer; }
-/* Reflejar la selección con un color de contraste alto. */
-.permissions input { accent-color: #116752; margin-right: .6rem; }
-/* Mantener proporciones legibles en tabletas. */
-@media (max-width: 60rem) {
-  /* Dos filas de tres piezas. */
-  .collection { grid-template-columns: repeat(3,minmax(0,1fr)); }
-}
-/* Evitar que los nombres más largos desborden en teléfono. */
-@media (max-width: 36rem) {
-  /* Tres filas de dos piezas. */
-  .collection { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-/* Colocar métricas históricas autorizadas bajo el nombre, separadas del importe de cada periodo. */
-.patron small { display: block; margin: .2rem 0 0; font: .86rem/1.4 system-ui,sans-serif; }
-
-/* Separar el inventario de Testnet de la galería de autor. */
-.collection {
-  /* Usar un fondo verde suave para la sección de propiedad. */
-  background: #edf2ea;
-  /* Conservar el espacio entre las distintas secciones públicas. */
-  margin-block: 1.5rem;
-  /* Adaptar los márgenes interiores a móviles. */
-  padding: clamp(1rem, 3vw, 2rem);
-}
-/* Alinear el encabezado con el margen superior del panel. */
-.collection h2 { margin-top: 0; }
-/* Mantener la imagen original completa, incluso si es vertical. */
-.collection img { height: min(22rem, 65vw); object-fit: contain; background: #faf6ed; }
-/* Resaltar el identificador y la relación con la red. */
-.collection strong { color: #24523d; }
