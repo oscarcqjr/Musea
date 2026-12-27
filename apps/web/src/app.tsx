@@ -107,7 +107,7 @@ function CurrentView({payer,own}:{payer:string|null;own:string|null}) {
     // El perfil contiene su propia galería.
     ? <Profile id={route[2]} wallet={route[2]===own?payer:null} />
     // La obra mantiene un enlace al perfil.
-    : <Detail id={route[2]} payer={payer} />;
+    : <Detail id={route[2]} mine={own} payer={payer} />;
 }
 
 /** Sin propiedades. Compone el marco común y mantiene la salud de la API independiente de los datos. */

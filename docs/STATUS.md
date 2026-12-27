@@ -1,6 +1,6 @@
 # Estado de Musea
 
-Última revisión del 25 de diciembre de 2026. Consulta los criterios de salida en el [plan](PLAN.md).
+Última revisión del 27 de diciembre de 2026. Consulta los criterios de salida en el [plan](PLAN.md).
 
 | Bloque | Estado | Evidencia y límites |
 |---|---|---|
@@ -8,8 +8,8 @@
 | 1 · Persistencia, perfiles y feed | Aprobado | Oscar aprobó el bloque 1. |
 | 2 · Wallet e identidad | Aprobado | Oscar verificó inicio de sesión con Varial, perfil, publicación, edición, persistencia y cierre. |
 | 3 · Micropago y recibo | Aprobado | Oscar aprobó definitivamente el bloque 3. |
-| 4 · Ranking y reconocimiento | Implementado y verificado | Pendiente de revisión personal de Oscar. |
-| 5 · NFT y venta atómica | Opcional | Condicionado a P0 aprobado y tiempo suficiente |
+| 4 · Ranking y reconocimiento | Aprobado | Oscar aprobó P0 y conservó v0.1.0. |
+| 5 · NFT y venta atómica | Aprobado | Venta N01 verificada con artista y tesorería en la misma cuenta. N02 local. |
 | 6 · Integración y entrega | Pendiente | Sin iniciar |
 
 ## Comprobaciones de la subtarea 0.1
@@ -77,3 +77,27 @@ Pago de 10 XLM verificado en modo lectura y elegible para el mensaje del donador
 ## Bloque 4 · reconocimiento
 
 Se aplicó la migración 007 a desarrollo y pruebas. Se comprobaron los rankings, seis insignias, progreso, estado inicial y preferencias privadas por defecto. Pasaron las 37 pruebas, tipos, compilación y comprobación pública de navegador. El alcance de P0 queda congelado para revisión. No se inició el bloque 5.
+
+## Segunda revisión de seguridad del bloque 5
+
+Oscar aprobó la separación de roles y la URI derivada. Ambas correcciones pasaron las pruebas locales. La [evidencia](EVIDENCE.md#segunda-compilación-previa-al-despliegue) identifica el nuevo Wasm. Falta autorización específica para la primera operación en Testnet. No se activó el mercado.
+
+## Carga verificada del código en Testnet
+
+Oscar autorizó, firmó y envió la carga. Stellar RPC confirmó SUCCESS en el ledger 6464773 y los bytes almacenados coinciden con la segunda compilación. Véase la [evidencia de la carga](EVIDENCE.md#carga-del-wasm-confirmada-en-stellar-testnet). Sigue pendiente la autorización independiente para crear la instancia. El mercado permanece inactivo.
+
+## Instancia activa y mercado local habilitado
+
+Se confirmó la creación y se integró el contrato con npm run dev. La [evidencia de la instancia](EVIDENCE.md#instancia-confirmada-en-stellar-testnet) recoge las comprobaciones en cadena y en navegador. La prueba con una obra certificada, acuñada y vendida mediante firmas personales sigue pendiente.
+
+## Verificación pública de Testnet
+
+Los recibos, el panel de donaciones y las operaciones NFT ofrecen una consulta directa mediante RPC y un enlace a Stellar Expert. El verificador GET /api/nft/transactions/{hash} reconstruye la huella en Testnet sin actualizar el estado de las operaciones. Un resultado ausente puede quedar fuera del historial disponible y no autoriza reenvíos. Se comprobó la persistencia de la copia existente al reiniciar ambos servidores. Véase [EVIDENCE.md](EVIDENCE.md#verificación-de-enlaces-y-persistencia-tras-reinicio).
+
+## Colección del primer NFT
+
+El NFT 1 aparece en «Mi colección» del perfil público de su titular y las obras creadas tienen una galería independiente. La [comprobación de persistencia](EVIDENCE.md#colección-pública-del-nft-1) abarca recarga, reinicio y una prueba de cierre de sesión aislada. La compra fue comunicada por Oscar. La comprobación independiente de esta revisión cubre la titularidad actual.
+
+## Cierre del bloque 5
+
+Oscar aprobó el bloque 5 el 27 de diciembre. La [revisión económica N01](EVIDENCE.md#n01--revisión-económica-del-nft-1-en-testnet) documenta el límite de la prueba con dos cuentas. El bloque 6 espera aprobación. Quedan pendientes la reproducción desde una copia limpia y la preparación de la entrega. La etiqueta v0.1.0 identifica el MVP anterior.

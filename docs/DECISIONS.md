@@ -101,3 +101,15 @@ La ficha solo recupera intenciones activas. Un pago confirmado durante la visita
 ## Bloque 4 · Reconocimiento voluntario
 
 Oscar aprobó seis niveles históricos ajustables, sus ilustraciones y dos clasificaciones de Testnet. La posición se obtiene exclusivamente de recibos confirmados, con desempate por artistas distintos del periodo y UUID. El mes sigue el cierre del ledger en UTC. Se decidió mantener en privado los importes incluso al participar, salvo autorización adicional. Los cinco permisos se almacenan en PostgreSQL con valor predeterminado falso. La [guía del bloque 4](BLOQUE_4.md) documenta datos publicados, consultas y límites de privacidad.
+
+## 26 de diciembre de 2026 · Mercado primario
+
+Oscar aprobó el bloque 5 en Testnet. Un contrato Soroban reúne el NFT de OpenZeppelin y la venta para poder revertir ambos pagos y el cambio de titular conjuntamente. La comisión inicial del 3 % queda congelada por oferta. La certificación administrativa vincula la obra de PostgreSQL con su creador antes de su firma de acuñación. Las ofertas usan revisiones para invalidar términos obsoletos. El índice local conserva las copias y no determina la propiedad. Los detalles, límites de confianza y versiones figuran en la [guía técnica](BLOQUE_5.md). Se mantiene la autorización independiente para cada operación en red.
+
+### Separación y metadatos antes del despliegue
+
+Oscar aprobó dos cuentas clásicas distintas y la derivación de la URI en el contrato. La API exige contrastar los roles públicos con referencias locales independientes del RPC. No se guardan las direcciones personales en el repositorio. El cambio del ABI de attest invalida cualquier propuesta anterior. Véase la [revisión corregida](BLOQUE_5.md#revisión-corregida-y-criterio-de-salida).
+
+## Cierre del bloque 5 · 27 de diciembre de 2026
+
+Oscar aprobó el bloque 5. Administración y tesorería son direcciones distintas, pero el contrato permite que administración compre y que tesorería venda. Para demostrar separación económica en otra prueba conviene reservar esas cuentas para sus funciones y usar dos cuentas adicionales para artista y coleccionista. No se cambió el contrato ni se autorizó otra operación. La [evidencia económica](EVIDENCE.md#n01--revisión-económica-del-nft-1-en-testnet) distingue las dos transferencias de los destinos efectivos.

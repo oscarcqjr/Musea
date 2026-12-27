@@ -1,4 +1,6 @@
 // Historial privado y recibo imprimible. El mensaje se presenta como texto fuera del documento impreso.
+// Ofrecer lectura independiente del historial de Horizon.
+import {Verification} from "./Verification";
 // Gestionar lecturas privadas, paginación y envío explícito.
 import {useEffect,useState,type SubmitEvent} from "react";
 // Verificar el contexto antes de enviar un mensaje.
@@ -159,8 +161,6 @@ export function Receipt({id,wallet}:{id:string;wallet:string}) {
   if(failed) return <p role="alert">Recibo no disponible para esta sesión.</p>;
   // Esperar la validación.
   if(!row) return <p role="status">Consultando recibo…</p>;
-  // El enlace solo apunta al verificador de Testnet.
-  const url="https://horizon-testnet.stellar.org/transactions/"+row.hash;
   return <>
     {/* Facilitar el acceso al formulario desde la parte superior de cualquier recibo elegible. */}
     {row.canWrite && <a href="#mensaje">Escribir al artista</a>}
@@ -185,7 +185,7 @@ export function Receipt({id,wallet}:{id:string;wallet:string}) {
       {/* La huella identifica la operación confirmada. */}
       <p>Hash · <code>{row.hash}</code></p>
       {/* Imprimir la URL completa incluso en papel. */}
-      <p>Verificación en Horizon Testnet<br/><a target="_blank" rel="noreferrer" href={url}>{url}</a></p>
+      <Verification hash={row.hash}/>
     </article>
     {/* El navegador ofrece el destino PDF sin enviar información a terceros. */}
     <button onClick={()=>window.print()}>Imprimir o guardar como PDF</button>

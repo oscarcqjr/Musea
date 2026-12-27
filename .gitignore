@@ -78,3 +78,7 @@ pgdata/
 uploads/
 # Directorios reservados para contenido privado.
 private/
+
+# Artefactos Rust y capturas de prueba de Soroban. Conservar Cargo.lock.
+/contracts/musea/target/
+/contracts/musea/test_snapshots/

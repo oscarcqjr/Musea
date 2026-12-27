@@ -214,3 +214,19 @@ button {
 }
 /* Colocar métricas históricas autorizadas bajo el nombre, separadas del importe de cada periodo. */
 .patron small { display: block; margin: .2rem 0 0; font: .86rem/1.4 system-ui,sans-serif; }
+
+/* Separar el inventario de Testnet de la galería de autor. */
+.collection {
+  /* Usar un fondo verde suave para la sección de propiedad. */
+  background: #edf2ea;
+  /* Conservar el espacio entre las distintas secciones públicas. */
+  margin-block: 1.5rem;
+  /* Adaptar los márgenes interiores a móviles. */
+  padding: clamp(1rem, 3vw, 2rem);
+}
+/* Alinear el encabezado con el margen superior del panel. */
+.collection h2 { margin-top: 0; }
+/* Mantener la imagen original completa, incluso si es vertical. */
+.collection img { height: min(22rem, 65vw); object-fit: contain; background: #faf6ed; }
+/* Resaltar el identificador y la relación con la red. */
+.collection strong { color: #24523d; }

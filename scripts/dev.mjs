@@ -6,13 +6,38 @@ import { createRequire } from "node:module";
 // dirname obtiene la carpeta de una ruta y join ensambla segmentos según la plataforma.
 import { dirname, join } from "node:path";
 
+// Leer únicamente la configuración pública local del mercado opcional.
+import { existsSync, readFileSync } from "node:fs";
+// Interpretar el formato de variables sin ejecutar órdenes de shell.
+import { parseEnv } from "node:util";
+
+// Mantener la configuración fuera de Vite y de las pruebas automatizadas.
+const marketFile = new URL("../.env.nft.local", import.meta.url);
+// Heredar el entorno del proceso que lanzó npm run dev.
+const apiEnv = { ...process.env };
+// Los clones sin configuración conservan el modo P0.
+if (existsSync(marketFile)) {
+  // Los cuatro identificadores se corresponden con una misma instancia aprobada.
+  const local = parseEnv(readFileSync(marketFile, "utf8"));
+  // Solo admitir estos campos para no alterar la conexión SQL, el origen ni el ejecutable.
+  for (const key of ["MUSEA_NFT_CONTRACT", "MUSEA_NFT_WASM_SHA256", "MUSEA_NFT_ADMIN", "MUSEA_NFT_TREASURY"]) {
+    // No mezclar accidentalmente instancias de distintas configuraciones.
+    if (!local[key] || (apiEnv[key] !== undefined && apiEnv[key] !== local[key])) {
+      // Informar del campo sin imprimir datos locales.
+      throw Error("Configuración NFT ausente o contradictoria en " + key);
+    }
+    // La API verificará los datos nuevamente contra Testnet antes de habilitar acciones.
+    apiEnv[key] = local[key];
+  }
+}
+
 // Resolver Vite desde el paquete que lo declara también funciona si npm lo instala allí.
 // import.meta.url sitúa el manifiesto web respecto a este script, independientemente del directorio actual.
 const web = createRequire(new URL("../apps/web/package.json", import.meta.url));
 // Resuelve el manifiesto de Vite y localiza su ejecutable dentro del paquete instalado.
 const vite = join(dirname(web.resolve("vite/package.json")), "bin/vite.js");
 // Reutiliza el Node actual y conecta la entrada y salida de la API a la terminal compartida.
-const apiServer = spawn(process.execPath, ["apps/api/dist/server.js"], { stdio: "inherit" });
+const apiServer = spawn(process.execPath, ["apps/api/dist/server.js"], { stdio: "inherit", env: apiEnv });
 // cwd ejecuta Vite en apps/web para que encuentre su configuración y su index.html.
 const webServer = spawn(process.execPath, [vite], { cwd: "apps/web", stdio: "inherit" });
 

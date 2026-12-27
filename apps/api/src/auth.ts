@@ -17,6 +17,8 @@ import { publishing } from "./publishing.js";
 // El ranking tiene permisos propios separados de las donaciones.
 import {recognition} from "./recognition.js";
 import {receipts} from "./receipts.js";
+// Separar la autoridad de Soroban de los pagos clásicos.
+import {nft} from "./nft.js";
 // Mantener el flujo de preparación separado de los recibos privados.
 import {payments} from "./donations.js";
 // Nunca derivar el origen de Host ni de cabeceras reenviadas.
@@ -167,6 +169,8 @@ export function identity(pool:Pool) {
   // Las rutas del propietario se protegen antes de consultar Horizon.
   // El perfil privado usa el mismo guardia y el ranking aplica consentimiento en SQL.
   router.use(recognition(pool,protect));
+  // Montar las lecturas públicas y la preparación protegida.
+  router.use("/nft",nft(pool,protect));
   router.use("/receipts",receipts(pool,protect));
   // Conservar las consultas privadas de intención del pagador.
   router.use("/donation-intents",payments(pool,protect));

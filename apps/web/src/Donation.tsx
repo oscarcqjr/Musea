@@ -1,4 +1,6 @@
 // Donación directa desde la ficha. Solo una acción explícita puede firmar y otra autoriza el envío.
+// Ofrecer lectura independiente del historial de Horizon.
+import {Verification} from "./Verification";
 // Gestionar recuperación tras recarga y bloqueo de controles.
 import {useEffect,useState} from "react";
 // La firma permanece en memoria hasta enviar o cancelar.
@@ -162,7 +164,7 @@ export function Donation({payer,artwork}:{payer:string;artwork:string}) {
       {/* Disponible incluso si la respuesta de envío se pierde. */}
       <p>Hash · <code>{item.hash}</code></p>
       {/* Un 404 temprano no acredita un fallo. */}
-      {!ready && item.state!=="cancelled" && <p><a target="_blank" rel="noreferrer" href={"https://horizon-testnet.stellar.org/transactions/"+item.hash}>Verificar en Horizon Testnet</a></p>}
+      {!ready && item.state!=="cancelled" && <Verification hash={item.hash}/>}
       {/* Solo un clic inicia el diálogo. */}
       {ready && <button disabled={busy} onClick={()=>void run(()=>pay(item))}>Firmar en Varial</button>}
       {/* Cancelar antes de reservar el envío. */}

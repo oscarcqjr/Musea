@@ -10,6 +10,10 @@ import { Recognition } from "./Recognition";
 import { History } from "./Receipts";
 // El componente de pagos solo aparece en fichas reales.
 const Donation=lazy(async()=>({default:(await import("./Donation")).Donation}));
+// Sin parámetros, cargar el mercado solo en obras reales.
+const Nft=lazy(async()=>({default:(await import("./Nft")).Nft}));
+// La colección pública se renderiza sin importar el módulo de firmas de Varial.
+import {Collection} from "./Collection";
 // Presentar fechas en español con día estable.
 const dates = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -128,17 +132,20 @@ export function Profile({ id,wallet }: { id: string;wallet:string|null }) {
       {data.isDemo && <small>Demostración</small>}
     {/* React escapa el texto al mostrar la biografía. */}
     <p className="bio">{data.bio}</p>
+    {/* Las adquisiciones pertenecen al perfil visitado, independientemente de la sesión. */}
+    {!data.isDemo && <Collection id={data.id} key={data.id}/>}
     {/* Cambiar de cuenta desmonta también las preferencias privadas. */}
     {!data.isDemo && <Recognition id={id} wallet={wallet} key={wallet??id}/>}
     {/* Desmontar el historial al cerrar sesión. */}
     {wallet && <History key={id}/>}
-    {/* Consultar solo las obras de este perfil. */}
+    {/* Reservar la galería editorial para las obras que creó el artista. */}
+    <h2>Obras creadas</h2>
     <Gallery creatorId={data.id} />
   </>;
 }
 
 /** Recibe UUID y posible pagador y devuelve una vista de la obra completa con autor y descripción. */
-export function Detail({ id,payer }: { id: string; payer:string|null }) {
+export function Detail({ id,payer,mine }: { mine:string|null;id: string; payer:string|null }) {
   // Consultar la ficha por su ruta permanente.
   const { data, error } = useResource("artworks/" + encodeURIComponent(id), artwork);
   // Compartir los estados de espera y fallo.
@@ -161,6 +168,8 @@ export function Detail({ id,payer }: { id: string; payer:string|null }) {
       <p>{data.description}</p>
       {/* Reiniciar el estado privado si cambia el usuario o la obra. */}
       {!data.isDemo && (payer?<Suspense fallback={<p>Preparando panel…</p>}><Donation key={payer+id} payer={payer} artwork={id}/></Suspense>:<p>Inicia sesión y crea tu perfil para donar en Testnet.</p>)}
+      {/* Reiniciar la firma al cambiar de perfil o de cuenta. */}
+      {!data.isDemo&&<Suspense fallback={null}><Nft key={id+payer+mine} id={id} wallet={payer} mine={mine===data.creator.id}/></Suspense>}
     </div>
   </div>;
 }

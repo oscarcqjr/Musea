@@ -24,6 +24,8 @@ if (!Number.isInteger(webPort) || webPort < 1 || webPort > 65535) {
 export default defineConfig({
   // Invocar react() activa la integración de JSX y la actualización de componentes en desarrollo.
   plugins: [react()],
+  // Aislar las dependencias optimizadas por puerto para que dos servidores no disputen el mismo bloqueo.
+  cacheDir: "node_modules/.vite/musea-"+webPort,
   // server agrupa los ajustes del servidor de desarrollo.
   server: {
     // El navegador accede a la web por este puerto.

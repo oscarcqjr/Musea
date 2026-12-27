@@ -72,3 +72,11 @@ Para comprobar el fallo de datos, detén **solo el clúster privado** cuando nad
 - [Decisiones](docs/DECISIONS.md) explica la arquitectura elegida y sus motivos.
 - [Bitácora de aprendizaje](docs/LEARNING_LOG.md) ofrece una plantilla para registrar ejercicios, errores y dudas.
 - [Reglas de colaboración](AGENTS.md) define cómo se revisan y autorizan los cambios.
+
+## Mercado NFT en Stellar Testnet
+
+El [bloque 5](docs/BLOQUE_5.md) documenta herramientas, copia de metadatos, pruebas de reversión, alcance de auditoría y activación exclusiva en Testnet. Sin despliegue aprobado, el MVP sigue operativo y el mercado permanece inactivo. Para comprobar el contrato localmente con las herramientas y dependencias en caché, ejecuta `bash scripts/check-soroban.sh`.
+
+El bloque 5 está aprobado. La instancia de prueba es `CB5IGXAZ745MVUV2A7E5WD2KWYSBRPCOSTNA2HPJXEFXVWFQXBUO6PTG`. Su activación local depende de la configuración del servidor y de las copias originales en PostgreSQL. Un clon sin configuración conserva las funciones del MVP. En un perfil, «Mi colección» muestra las adquisiciones verificadas y «Obras creadas» las publicaciones propias.
+
+La [venta verificada del NFT 1](docs/EVIDENCE.md#n01--revisión-económica-del-nft-1-en-testnet) fue de 999 XLM de prueba. La comisión contractual fue del 3 %. El artista y la tesorería compartían dirección en ese ensayo. La compra no cuenta como donación ni transfiere derechos de autor.

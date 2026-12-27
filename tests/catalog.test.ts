@@ -87,7 +87,7 @@ test("las migraciones concurrentes y la demo son repetibles", async () => {
   // Contar sin multiplicar filas mediante joins.
   const result = await owner.query("SELECT (SELECT count(*) FROM schema_migrations) AS changes, (SELECT count(*) FROM artworks) AS works, (SELECT count(*) FROM users) AS profiles");
   // pg entrega COUNT bigint como cadena.
-  expect(result.rows[0]).toEqual({ changes: "7", works: "6", profiles: "3" });
+  expect(result.rows[0]).toEqual({ changes: "8", works: "6", profiles: "3" });
 });
 
 /** Sin parámetros. Usa copias locales y comprueba que el servidor no conserva DDL parcial. */
@@ -102,7 +102,7 @@ test("un cambio retroactivo se rechaza y un lote fallido se revierte", async () 
     // Conservar las huellas previas para comprobar el prefijo.
     await cp("db/migrations", dir, { recursive: true });
     // Provocar división por cero tras crear una tabla.
-    await writeFile(dir + "/008_failure.sql", "CREATE TABLE rollback_probe(id int); SELECT 1/0;");
+    await writeFile(dir + "/009_failure.sql", "CREATE TABLE rollback_probe(id int); SELECT 1/0;");
     // Comprobar la causa exacta.
     await expect(migrate(owner, folder)).rejects.toMatchObject({ code: "22012" });
     // La tabla debe desaparecer con ROLLBACK.
@@ -316,3 +316,209 @@ test("SEP-53, consumo atómico, permisos HTTP y sesiones",security,20000);
 import {recognitionTest} from "./recognition";
 // La función importada prueba las vistas y permisos HTTP con dos pagadores y dos artistas.
 test("R01 y R02 · importes, UTC, desempate, consentimiento y privacidad",recognitionTest,20000);
+// Ejercitar la sentencia real con datos sintéticos que se revierten al final.
+// Usar exactamente el SQL de producción.
+import {digest} from "../apps/api/src/nft-chain";
+// Usar la consulta de reserva sin duplicar su lógica.
+import {freezeSQL} from "../apps/api/src/nft";
+/** Recibe rol aislado. Prueba propiedad, unicidad e inmutabilidad en musea_test. */
+test.each(["owner","member"] as const)("solo el creador fija una copia y la edición no la altera (%s)",async role=>{
+  // Reservar una conexión para la transacción.
+  const pool=database("test",role);
+  // Conectar sin suplantar otro rol.
+  const client=await pool.connect();
+  try{
+    // Aislar la muestra.
+    await client.query("BEGIN");
+    // Cuenta ficticia exclusiva de esta prueba.
+    await client.query(`INSERT INTO users(id,display_name,wallet) VALUES($1,'Prueba','G'||repeat('A',55))`,[missing]);
+    // Solo sesión local.
+    await client.query("INSERT INTO sessions(digest,wallet,expires) SELECT 'test-nft',wallet,now()+interval '1 minute' FROM users WHERE id=$1",[missing]);
+    // Generar un WebP válido sin utilizar imágenes de usuarios.
+    const original=await sharp({create:{width:2,height:2,channels:3,background:"blue"}}).webp().toBuffer();
+    // Una obra publicada con identificador y bytes de prueba.
+    await client.query(`
+      INSERT INTO artworks(id,creator_id,title,description,alt_text,image_key,image_sha256,webp,rights_declared,state,published_at)
+      VALUES($1,$1,'Antes','','Prueba',$1::uuid::text,encode(sha256($2::bytea),'hex'),$2,true,'published',now())`,[missing,original]);
+    // Sin sesión no se inserta.
+    expect((await client.query(freezeSQL,[missing,"sin-sesion"])).rowCount).toBe(0);
+    // Emisión reservada.
+    expect((await client.query(freezeSQL,[missing,"test-nft"])).rowCount).toBe(1);
+    // Sin duplicados.
+    expect((await client.query(freezeSQL,[missing,"test-nft"])).rowCount).toBe(0);
+    // Editar solo la publicación.
+    await client.query("UPDATE artworks SET title='Después' WHERE id=$1",[missing]);
+    // Conservar copia.
+    expect((await client.query("SELECT metadata::json->>'name' AS title FROM nft_snapshots WHERE artwork_id=$1",[missing])).rows[0].title).toBe("Antes");
+    // Contrastar el archivo original y su referencia en el JSON definitivo.
+    const snapshot=await client.query("SELECT image,metadata::json->>'image' AS uri FROM nft_snapshots WHERE artwork_id=$1",[missing]);
+    // Comparar los bytes exactos tras la edición.
+    expect(snapshot.rows[0].image).toEqual(original);
+    // La función de Node verifica de forma independiente la huella SQL.
+    expect(snapshot.rows[0].uri).toBe("urn:sha256:"+digest(original));
+    // Usar el mismo cliente transaccional para que HTTP vea la muestra sin confirmar datos.
+    const binding=vi.spyOn(pool,"query").mockImplementation(client.query.bind(client));
+    // Evitar contactar con un despliegue real durante la prueba aislada.
+    vi.stubEnv("MUSEA_NFT_CONTRACT",undefined);
+    // La ausencia de ambas variables identifica el modo local.
+    vi.stubEnv("MUSEA_NFT_WASM_SHA256",undefined);
+    // Abrir la aplicación con el rol bajo prueba y un puerto local libre.
+    const http=createApp(reader,pool).listen(0,"127.0.0.1");
+    try{
+      // La ruta de consulta no necesita una sesión para acceder al contenido público.
+      if(!http.listening) await once(http,"listening");
+      // Resolver el puerto efímero.
+      const address=http.address();
+      // Fallar si el host no abrió TCP.
+      if(!address||typeof address==="string") throw Error("Sin puerto de prueba");
+      // Aislar el acceso en la interfaz local.
+      const base="http://127.0.0.1:"+address.port+"/api/nft/";
+      // Descargar el texto original sin normalizar sus espacios ni reserializarlo.
+      const response=await fetch(base+missing+"/metadata");
+      // Comprobar disponibilidad.
+      expect(response.status).toBe(200);
+      // Respetar el tipo de contenido.
+      expect(response.headers.get("content-type")).toContain("application/json");
+      // Verificar SHA-256 sobre los bytes obtenidos por HTTP.
+      const bytes=Buffer.from(await response.arrayBuffer());
+      // Contrastar con la huella calculada sobre los bytes UTF-8 en PostgreSQL.
+      const record=await client.query("SELECT encode(sha256(convert_to(metadata,'UTF8')),'hex') AS hash FROM nft_snapshots WHERE artwork_id=$1",[missing]);
+      // El mismo digest se utilizará al certificar.
+      expect(digest(bytes)).toBe(record.rows[0].hash);
+      // Comprobar que la imagen descargada corresponde a la referencia del JSON.
+      const image=await fetch(base+missing+"/image");
+      // La API debe entregar los bytes como WebP.
+      expect(image.headers.get("content-type")).toContain("image/webp");
+      // Una sola alteración rompería la huella.
+      expect("urn:sha256:"+digest(Buffer.from(await image.arrayBuffer()))).toBe(JSON.parse(bytes.toString()).image);
+      // Nunca sustituir una copia inexistente por una obra de muestra.
+      expect((await fetch(base+artist+"/metadata")).status).toBe(404);
+    }finally{
+      // Cerrar antes de devolver el cliente.
+      await http[Symbol.asyncDispose]();
+      // Restaurar el despacho normal del grupo de conexiones.
+      binding.mockRestore();
+      // Evitar fugas de configuración entre casos.
+      vi.unstubAllEnvs();
+    }
+    // Comprobar también el disparador con privilegios de dueño.
+    // Rechazo irreversible dentro de la transacción.
+    await expect(client.query("DELETE FROM nft_snapshots WHERE artwork_id=$1",[missing])).rejects.toMatchObject({code:role==="member"?"42501":"P0001"});
+  }finally{
+    // Descartar todas las filas aunque falle una aserción.
+    await client.query("ROLLBACK");
+    // Liberar conexión.
+    client.release();
+    // Cerrar el grupo aislado.
+    await pool.end();
+  }
+});
+
+// Las lecturas del contrato se aíslan para probar cambios de dueño sin enviar operaciones.
+import * as chain from "../apps/api/src/nft-chain";
+// Usar un identificador de contrato sintético válido, sin invocar el SAC.
+import {Asset,Contract,Networks,StrKey} from "@stellar/stellar-sdk/base";
+// Reproducir el control de origen del cierre de sesión.
+import {origin as sessionOrigin} from "../apps/api/src/auth";
+
+/** Sin entradas. Prueba la colección pública con SQL y HTTP reales y un lector Stellar de laboratorio. */
+test("la colección conserva el original tras cerrar sesión y deja de mostrarlo al transferir",async()=>{
+  // El rol operativo no puede modificar ni borrar copias.
+  const pool=database("test","member");
+  // Aislar todos los cambios, incluida la sesión sintética.
+  const client=await pool.connect();
+  // Encauzar las consultas HTTP por la misma transacción de prueba.
+  const binding=vi.spyOn(pool,"query").mockImplementation(client.query.bind(client));
+  // Ninguna dirección de esta prueba pertenece a un usuario de desarrollo.
+  const buyer="20000000-0000-4000-8000-000000000099";
+  // Identidad pública sintética del comprador.
+  const wallet=StrKey.encodeEd25519PublicKey(Buffer.alloc(32,8));
+  // Otra cuenta identifica al creador.
+  const author=StrKey.encodeEd25519PublicKey(Buffer.alloc(32,9));
+  // Solo como marcador local de contrato, con el transporte reemplazado.
+  const contract=vi.spyOn(chain,"verifiedContract").mockResolvedValue(new Contract(Asset.native().contractId(Networks.TESTNET)));
+  // Cambiar este dato simula una transferencia independiente del servidor.
+  let holder=wallet;
+  // La respuesta reproduce los campos validados por el adaptador, sin conexión de red.
+  const reading=vi.spyOn(chain,"inspectNFT").mockImplementation(async()=>({
+    // Los datos de prueba no deben exponerse en la colección.
+    admin:author,treasury:author,rate:300,owner:holder,ledger:12345,
+    // Una pieza vendida sigue existiendo, aunque ya no esté en oferta.
+    piece:{minted:true,closed:true,revision:2,price:"0",bps:300},
+  }));
+  // Iniciar la API real en un puerto local libre.
+  const http=createApp(reader,pool).listen(0,"127.0.0.1");
+  try{
+    // Mantener la muestra fuera de cualquier lectura de otro proceso.
+    await client.query("BEGIN");
+    // Vincular las dos direcciones con perfiles separados.
+    await client.query("INSERT INTO users(id,display_name,wallet) VALUES($1,'Autora',$2),($3,'Coleccionista',$4)",[missing,author,buyer,wallet]);
+    // Identificador sintético que solo sirve dentro de esta transacción.
+    const token="e".repeat(64);
+    // Crear las sesiones de preparación y consulta por separado.
+    await client.query("INSERT INTO sessions(digest,wallet,expires) VALUES('reserva',$1,now()+interval '1 minute'),($2,$3,now()+interval '1 minute')",[author,digest(token),wallet]);
+    // Crear una imagen original sin datos personales.
+    const bytes=await sharp({create:{width:3,height:3,channels:3,background:"green"}}).webp().toBuffer();
+    // Publicar con declaración y huella válidas para el rol operativo.
+    await client.query(`INSERT INTO artworks(id,creator_id,title,description,alt_text,image_key,image_sha256,webp,rights_declared,state,published_at)
+      VALUES($1,$1,'Original','','Paisaje',$1::uuid::text,$2,$3,true,'published',now())`,[missing,digest(bytes),bytes]);
+    // Conservar el token asignado sin asumir que la secuencia comienza en uno.
+    const frozen=await client.query(freezeSQL,[missing,"reserva"]);
+    // Una edición posterior no debe sustituir el título de la tarjeta.
+    await client.query("UPDATE artworks SET title='Editada' WHERE id=$1",[missing]);
+    // Esperar la conexión local.
+    if(!http.listening) await once(http,"listening");
+    // Determinar el puerto utilizado por este ensayo.
+    const address=http.address();
+    // No enviar peticiones fuera del puerto local.
+    if(!address||typeof address==="string") throw Error("Puerto de ensayo ausente");
+    // Utilizar el mismo origen para la sesión y la colección.
+    const root="http://127.0.0.1:"+address.port+"/api/";
+    // Simular el contexto del navegador exclusivamente en la prueba.
+    const headers={cookie:"museaSession="+token,origin:sessionOrigin,"X-Musea":"1"};
+    /** Recibe perfil y contexto opcional. Exige HTTP 200 antes de devolver la colección. */
+    async function collection(id:string,context:HeadersInit={}){
+      // El comprador puede consultar su colección como usuario o visitante.
+      const response=await fetch(root+"nft/collection/"+id,{headers:context});
+      // Evitar que una avería de RPC se trate como colección vacía.
+      expect(response.status).toBe(200);
+      // Devolver únicamente las entradas públicas.
+      return (await response.json()).items;
+    }
+    // Verificar el conjunto exacto sin cuentas ni claves privadas de usuario.
+    const expected=[{id:missing,token:frozen.rows[0].token_id,ledger:12345,title:"Original",alt:"Paisaje",author:missing,name:"Autora"}];
+    // Acceso de la sesión propia.
+    expect(await collection(buyer,headers)).toEqual(expected);
+    // Cerrar realmente la sesión aislada mediante la ruta de producción.
+    expect((await fetch(root+"auth/logout",{method:"POST",headers})).status).toBe(204);
+    // Verificar que PostgreSQL ya no reconoce esa sesión.
+    expect((await client.query("SELECT 1 FROM sessions WHERE digest=$1",[digest(token)])).rowCount).toBe(0);
+    // El visitante sin cookie conserva acceso a la adquisición.
+    expect(await collection(buyer)).toEqual(expected);
+    // La creación no se lista también como adquisición del artista.
+    expect(await collection(missing)).toEqual([]);
+    // Al cambiar la propiedad en el lector hay que retirar la tarjeta.
+    holder=author;
+    // La copia en SQL no confiere titularidad.
+    expect(await collection(buyer)).toEqual([]);
+    // Un fallo temporal de la red merece reintento y no un falso inventario vacío.
+    reading.mockRejectedValueOnce(Error("RPC de prueba no disponible"));
+    // La API distingue la indisponibilidad de un inventario vacío.
+    expect((await fetch(root+"nft/collection/"+buyer)).status).toBe(503);
+  }finally{
+    // Cerrar HTTP antes de liberar las conexiones.
+    await http[Symbol.asyncDispose]();
+    // Reponer adaptador real y grupo de conexiones.
+    reading.mockRestore();
+    // Eliminar el contrato de laboratorio.
+    contract.mockRestore();
+    // Recuperar el enrutamiento normal de consultas.
+    binding.mockRestore();
+    // No dejar datos de prueba persistidos.
+    await client.query("ROLLBACK");
+    // Liberar la conexión y el grupo aislados.
+    client.release();
+    // Esperar al cierre completo del grupo.
+    await pool.end();
+  }
+});

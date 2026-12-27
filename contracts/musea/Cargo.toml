@@ -1,0 +1,38 @@
+# Contrato Soroban aislado del workspace npm de Musea.
+[package]
+# Identificar el artefacto Wasm sin modificar la etiqueta del MVP.
+name = "musea"
+# Esta versión local no se publica en crates.io.
+version = "0.1.0"
+# Mantener sintaxis Rust estable.
+edition = "2021"
+# Evitar publicaciones accidentales.
+publish = false
+
+[lib]
+# Compilar Wasm para Soroban y biblioteca nativa para las pruebas.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Usar el SDK de protocolo 26 requerido por la rama elegida.
+soroban-sdk = "26.1.0"
+# Fijar la implementación NFT de OpenZeppelin.
+stellar-tokens = "=0.7.3"
+
+[dev-dependencies]
+# El entorno local de pruebas no se incluye en el contrato.
+soroban-sdk = { version = "26.1.0", features = ["testutils"] }
+
+[profile.dev]
+# Reducir consumo de RAM en WSL.
+debug = 0
+
+[profile.release]
+# Limitar tamaño de Wasm y detectar desbordamientos incluso en producción.
+opt-level = "z"
+overflow-checks = true
+# Eliminar código no usado y abortar la invocación ante fallo.
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
