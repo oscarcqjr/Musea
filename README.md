@@ -66,4 +66,8 @@ Expect an ok status and six demo works on first launch. The catalog query checks
 
 React and Vite in [apps/web](apps/web) proxy /api to [Express](apps/api/src). PostgreSQL stores profiles, images, private receipts and immutable NFT snapshots. [SQL migrations](db/migrations) and [demo seed](db/seed) are versioned. Varial signs locally. The API verifies Testnet payments independently. The [Soroban contract](contracts/musea) settles primary sales atomically.
 
-The [technical notes](docs/CONFIGURACION.md), [visual credits](docs/JARDIN.md), [decisions](docs/DECISIONS.md) and [evidence log](docs/EVIDENCE.md) are in Spanish. Font licenses ship with the [local font files](apps/web/public/jardin/fonts). No project-wide software license has been selected. Keep this development setup on localhost.
+The [technical notes](docs/CONFIGURACION.md), [visual credits](docs/JARDIN.md), [decisions](docs/DECISIONS.md) and [evidence log](docs/EVIDENCE.md) are in Spanish. Font licenses ship with the [local font files](apps/web/public/jardin/fonts). Keep this development setup on localhost.
+
+## License
+
+Musea's original code and associated software documentation are licensed under the [MIT License](LICENSE). Third-party packages and fonts retain their own licenses. Artwork, user content, logos and branding are outside this grant. See [scope and third-party notices](THIRD_PARTY.md) and the [dependency inventory](docs/LICENSE_INVENTORY.md). The earlier v1.0.0-hackathon tag predates this license file.

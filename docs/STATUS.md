@@ -1,6 +1,6 @@
 # Estado de Musea
 
-Última revisión del 27 de diciembre de 2026. Consulta los criterios de salida en el [plan](PLAN.md).
+Última revisión del 28 de diciembre de 2026. Consulta los criterios de salida en el [plan](PLAN.md).
 
 | Bloque | Estado | Evidencia y límites |
 |---|---|---|
@@ -118,8 +118,12 @@ La [reproducción con caché](EVIDENCE.md#instalación-limpia-con-caché) comple
 
 ## Cierre del bloque 6 · v1.0.0-hackathon
 
-Oscar autorizó cerrar el bloque con la interfaz y las funcionalidades congeladas y aceptó temporalmente los riesgos documentados. La [ficha de entrega](RELEASE.md) resume los resultados y límites. La preparación local no acredita la creación de la etiqueta, la publicación en GitHub ni el envío a DoraHacks. La licencia general del proyecto sigue sin decidirse.
+Oscar autorizó cerrar el bloque con la interfaz y las funcionalidades congeladas y aceptó temporalmente los riesgos documentados. La [ficha de entrega](RELEASE.md) resume los resultados y límites. La preparación local no acredita la creación de la etiqueta, la publicación en GitHub ni el envío a DoraHacks. En ese momento no se había elegido una licencia de software.
 
 ## Ajuste de arranque de v1.0.0-hackathon
 
 Se verificó [la detección temprana de puertos ocupados](EVIDENCE.md#puertos-alternativos-de-la-demo) y el arranque alternativo en 3397 y 5197. La revisión sustituye al inventario anterior con 124 archivos candidatos y 40 pendientes. No cambia el alcance funcional.
+
+## 28 de diciembre · Licencia posterior al hackathon
+
+Se preparó localmente [MIT](../LICENSE) para el código propio y su documentación, con [alcance separado](../THIRD_PARTY.md) para materiales de terceros y recursos visuales. La revisión de las declaraciones de dependencias está en el [inventario](LICENSE_INVENTORY.md). No se cambió la etiqueta v1.0.0-hackathon ni se publicó esta revisión.

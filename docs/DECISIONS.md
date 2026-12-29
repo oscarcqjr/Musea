@@ -127,3 +127,7 @@ Oscar aprobó el rediseño y pidió una demostración reproducible sin ampliar l
 Oscar aprobó conservar las dependencias actuales exclusivamente para el hackathon en Testnet. La excepción termina con el evento. Afecta a las versiones y condiciones documentadas en [DEPENDENCIES.md](DEPENDENCIES.md). Antes de cualquier lanzamiento en Mainnet será obligatorio mitigar los tres avisos, verificar las dependencias resueltas, repetir auditoría y regresiones y obtener aprobación independiente. La excepción no autoriza despliegues, firmas ni operaciones.
 
 El identificador de entrega es la etiqueta Git prevista v1.0.0-hackathon. Conservamos los manifiestos privados y los lockfiles comprobados. El número interno 0.0.0 de npm y la versión del crate no indican la versión de la entrega.
+
+## 28 de diciembre de 2026 · Alcance de MIT
+
+Oscar solicitó preparar MIT para el código propio. El aviso usa 2026 y el nombre que figura en el plan. Debe confirmar la titularidad antes de publicar. El texto estándar de MIT se conserva separado de las condiciones de terceros. La selección cubre la distribución del código fuente propio y su documentación. Quedan fuera las obras y la marca. Se mantienen los cuatro avisos OFL y las condiciones de las dependencias. La redistribución de binarios requiere revisar los componentes efectivamente incluidos según [THIRD_PARTY.md](../THIRD_PARTY.md).

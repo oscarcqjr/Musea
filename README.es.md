@@ -6,6 +6,10 @@ Musea es un proyecto de aprendizaje para construir una comunidad de arte digital
 
 La versión `v1.0.0-hackathon` se limita a Stellar Testnet. Consulta el [alcance de entrega](docs/RELEASE.md) y los [avisos de seguridad abiertos](docs/DEPENDENCIES.md). La excepción aprobada vence al terminar el hackathon.
 
+## Licencia
+
+El código propio de Musea y su documentación de software se ofrecen bajo [MIT](LICENSE). Las dependencias y tipografías conservan sus licencias. La licencia de software excluye las obras, los contenidos de usuarios, el logotipo y la identidad gráfica. Consulta el [alcance](THIRD_PARTY.md) y el [inventario](docs/LICENSE_INVENTORY.md). La etiqueta anterior v1.0.0-hackathon no incluía este archivo de licencia.
+
 ## Demostración para jueces
 
 Tras la instalación inicial de npm y PostgreSQL indicada en el [README en inglés](README.md), ejecuta `npm run demo` y abre http://localhost:5173/. La orden usa un clúster separado con muestras, sin configuración NFT del operador. Ctrl+C detiene la web y la API. Usa `npm run demo -- test` para probar y `npm run demo -- stop` para detener el clúster. Consulta la [guía de verificación](docs/JUDGES.md). Las instrucciones siguientes corresponden al entorno habitual de desarrollo.
